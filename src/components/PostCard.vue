@@ -5,7 +5,7 @@ import type { Post } from '../core/domain/types';
 const props = defineProps<{ post: Post }>();
 const initial = computed(() => props.post.displayName.replace(/[^A-Za-z]/g, '').slice(0, 1).toUpperCase() || '?');
 // Avatar fill from the sticker palette, stable per handle.
-const PALETTE = ['#dceeff', '#e9ccff', '#55db9c', '#ffd731', '#4da2ff', '#e9e9e9'];
+const PALETTE = ['#8ed462', '#2ba0ff', '#ff705d', '#f5e211', '#e0dbce'];
 const fill = computed(() => {
   let h = 0;
   for (const c of props.post.handle) h = (h * 31 + c.charCodeAt(0)) % 9973;

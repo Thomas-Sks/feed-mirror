@@ -75,7 +75,7 @@ function statsFor(algo: FeedAlgo): { extremes: number; tol: string; posts: numbe
     <div class="reading">
       <div><b>Each dot is a person.</b> Left to right: their opinion, from camp B to camp A. The shaded edges are extreme opinions.</div>
       <div><b>Height is what they tolerate.</b> From 1 (gentle posts) to 4 (intense posts). A feed that escalates pushes people up.</div>
-      <div><b>You are the yellow dot.</b> The dashed line is your path. Orange lines flash when someone cuts a friend from the other side.</div>
+      <div><b>You are the yellow dot.</b> The dashed line is your path. Thin lines flash when someone cuts a friend from the other side.</div>
     </div>
 
     <div v-if="simState.status !== 'done' && simState.status !== 'error'" class="loading"><div class="spin"></div>Simulating 3 societies over 12 random seeds</div>

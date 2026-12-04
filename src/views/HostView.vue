@@ -23,7 +23,7 @@ const simulating = ref(false);
 let stop: (() => void) | null = null;
 
 const joinUrl = computed(() => (room.value ? `${base.value.replace(/\/$/, '')}/#/join/${room.value.code}` : ''));
-watch(joinUrl, async (u) => { qr.value = u ? await QRCode.toDataURL(u, { margin: 2, width: 420, color: { dark: '#000000', light: '#ffffff' } }) : ''; });
+watch(joinUrl, async (u) => { qr.value = u ? await QRCode.toDataURL(u, { margin: 1, width: 420, color: { dark: '#2c2e2a', light: '#ffffff' } }) : ''; });
 
 async function create(): Promise<void> {
   if (isLocal) {
@@ -69,8 +69,8 @@ function half(mode: ResultRow['mode']) {
 const eng = computed(() => half('engagement'));
 const rem = computed(() => half('remedies'));
 const halves = (f: (h: ReturnType<typeof half>) => number, fmt: (v: number) => string) => [
-  { label: 'Engagement feed', value: f(eng.value), text: fmt(f(eng.value)), color: 'var(--color-ember)' },
-  { label: 'With remedies', value: f(rem.value), text: fmt(f(rem.value)), color: 'var(--color-voltage-violet)' },
+  { label: 'Engagement feed', value: f(eng.value), text: fmt(f(eng.value)), color: 'var(--color-coral-pop)' },
+  { label: 'With remedies', value: f(rem.value), text: fmt(f(rem.value)), color: 'var(--color-fresh-grass)' },
 ];
 
 // Debrief deck
@@ -129,7 +129,7 @@ function toggle(): void {
       <div class="grid two" style="align-items: center; gap: 40px">
         <div>
           <div class="eyebrow">{{ state.status === 'lobby' ? 'Room open' : 'Scrolling in progress' }}</div>
-          <h1 style="font-size: clamp(32px, 4.5vw, 46px)">{{ state.status === 'lobby' ? 'Scan to join' : 'Phones down when you are done' }}</h1>
+          <h1>{{ state.status === 'lobby' ? 'Scan to join' : 'Phones down when you are done' }}</h1>
           <p class="muted" style="margin-top: 12px">Or open <b>{{ base.replace(/^https?:\/\//, '') }}</b> and enter the code</p>
           <div class="code" data-testid="room-code">{{ room.code }}</div>
           <div v-if="isLocal && ips.length" class="small muted" style="margin-top: 10px">

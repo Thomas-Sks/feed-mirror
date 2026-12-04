@@ -4,9 +4,9 @@ import type { SimResult } from '../core/engine/society';
 type Display = Pick<SimResult, 'nAgents' | 'firstInjected' | 'opinionByDay' | 'toleranceByDay' | 'cutsByDay'>;
 
 const L = 40, R = 14, T = 14, B = 30;
-const CAMP_A = [251, 73, 3];
-const CAMP_B = [77, 162, 255];
-const MID = [180, 180, 180];
+const CAMP_A = [255, 112, 93];
+const CAMP_B = [43, 160, 255];
+const MID = [160, 156, 146];
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 function colorFor(o: number, alpha: number): string {
@@ -34,13 +34,13 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number): 
   const Y = (t: number): number => h - B - ((t - 1) / 3) * (h - B - T);
 
   // frame: extreme zones, grid, axes
-  ctx.fillStyle = 'rgba(233,204,255,0.35)';
+  ctx.fillStyle = 'rgba(245,241,228,0.9)';
   ctx.fillRect(L, T, X(-0.6) - L, h - B - T);
   ctx.fillRect(X(0.6), T, w - R - X(0.6), h - B - T);
-  ctx.strokeStyle = '#e9e9e9';
+  ctx.strokeStyle = '#e0dbce';
   ctx.lineWidth = 1;
-  ctx.font = '600 11px "Inter Variable", Inter, system-ui, sans-serif';
-  ctx.fillStyle = '#4a4a4a';
+  ctx.font = '400 11px "Inter Variable", Inter, system-ui, sans-serif';
+  ctx.fillStyle = '#80827f';
   ctx.textAlign = 'right';
   for (let t = 1; t <= 4; t++) {
     ctx.beginPath(); ctx.moveTo(L, Y(t) + 0.5); ctx.lineTo(w - R, Y(t) + 0.5); ctx.stroke();
@@ -60,7 +60,7 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number): 
   // ties cut that day, fading out
   const cuts = d0 < sim.cutsByDay.length ? sim.cutsByDay[d0] : null;
   if (cuts && f < 0.9) {
-    ctx.strokeStyle = `rgba(251,73,3,${(0.9 - f) * 0.45})`;
+    ctx.strokeStyle = `rgba(44,46,42,${(0.9 - f) * 0.3})`;
     ctx.lineWidth = 0.8;
     const n = Math.min(cuts.length / 2, 80);
     ctx.beginPath();
@@ -76,7 +76,7 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number): 
   const nGen = sim.firstInjected >= 0 ? sim.firstInjected : sim.nAgents;
   for (let i = 0; i < nGen; i++) {
     const [o, x, y] = pos(i);
-    ctx.fillStyle = colorFor(o, 0.75);
+    ctx.fillStyle = colorFor(o, 0.85);
     ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.283); ctx.fill();
   }
 
@@ -84,7 +84,7 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number): 
   const injected = sim.firstInjected >= 0 ? sim.nAgents - sim.firstInjected : 0;
   if (injected === 1) {
     const u = sim.firstInjected;
-    ctx.strokeStyle = '#000';
+    ctx.strokeStyle = '#2c2e2a';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -97,10 +97,11 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number): 
     ctx.lineTo(ux, uy);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#ffd731'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(ux, uy, 7, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f5e211'; ctx.strokeStyle = '#2c2e2a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(ux, uy, 7.5, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2c2e2a';
     ctx.fillStyle = '#000';
-    ctx.font = '700 12px "Inter Variable", Inter, system-ui, sans-serif';
+    ctx.font = '500 12px "Inter Variable", Inter, system-ui, sans-serif';
     const right = ux > w - 70;
     ctx.textAlign = right ? 'right' : 'left';
     ctx.fillText('You', ux + (right ? -11 : 11), uy - 9);
@@ -108,8 +109,8 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number): 
     ctx.lineWidth = 1.6;
     for (let i = sim.firstInjected; i < sim.nAgents; i++) {
       const [, x, y] = pos(i);
-      ctx.fillStyle = '#ffd731';
-      ctx.strokeStyle = '#000';
+      ctx.fillStyle = '#f5e211';
+      ctx.strokeStyle = '#2c2e2a';
       ctx.beginPath(); ctx.arc(x, y, 5.5, 0, 6.283); ctx.fill(); ctx.stroke();
     }
   }
