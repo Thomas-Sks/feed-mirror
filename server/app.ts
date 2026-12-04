@@ -14,6 +14,7 @@ function limited(key: string, max: number, windowMs = 60_000): boolean {
   const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
   list.push(now);
   hits.set(key, list);
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] > windowMs) hits.delete(k);
   return list.length > max;
 }
 const ipOf = (c: { req: { header: (n: string) => string | undefined } }): string => c.req.header('x-forwarded-for')?.split(',')[0].trim() ?? 'local';
@@ -65,7 +66,8 @@ app.get('/api/rooms/:code', (c) => {
 });
 
 app.post('/api/rooms/:code/join', (c) => {
-  if (limited('join:' + ipOf(c), 40)) return c.json({ error: 'rate_limited' }, 429);
+  // A whole classroom often shares one public IP: allow two full rooms (2 x 60) per minute.
+  if (limited('join:' + ipOf(c), 120)) return c.json({ error: 'rate_limited' }, 429);
   const room = store.get(c.req.param('code'));
   if (!room) return c.json({ error: 'not_found' }, 404);
   const p = store.join(room);

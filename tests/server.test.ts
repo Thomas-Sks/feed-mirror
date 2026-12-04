@@ -46,3 +46,13 @@ describe('room server', () => {
     expect((await post('/api/feed-check', { images: [] })).status).toBe(503);
   });
 });
+
+describe('classroom behind one IP', () => {
+  it('lets 60 people join the same room from one address', async () => {
+    const { code } = await (await post('/api/rooms', {})).json();
+    let ok = 0;
+    for (let i = 0; i < 60; i++) if ((await post(`/api/rooms/${code}/join`, undefined, { 'x-forwarded-for': '203.0.113.9' })).status === 200) ok++;
+    expect(ok).toBe(60);
+    expect((await post(`/api/rooms/${code}/join`, undefined, { 'x-forwarded-for': '203.0.113.9' })).status).toBe(409); // room full
+  });
+});

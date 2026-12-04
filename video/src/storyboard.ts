@@ -26,7 +26,7 @@ export const storyboard: Storyboard = {
   fps: 30,
   targetS: 120,
   facecam: { reserve: true },
-  captions: 'script',
+  captions: 'none',
   sound: { transitions: true, clicks: true, volume: 0.35 },
   scenes: [
     {
