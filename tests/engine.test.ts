@@ -59,6 +59,27 @@ describe('swipe session', () => {
     expect(e.intensityEnd).toBeGreaterThan(r.intensityEnd);
     expect(e.tunnel.shareLast10).toBeGreaterThan(r.tunnel.shareLast10);
   });
+  it('does not claim the user lingered on sad posts unless the feed really learned it', () => {
+    // persona from the bug report: likes life hacks and climate, one long look at a sad post
+    const s = new SwipeSession(catalog, 'engagement', 21);
+    let sadLooks = 0;
+    while (!s.done) {
+      const p = s.current!;
+      if (p.theme === 'lifeHacks' || p.theme === 'climate') s.react('like', 6000);
+      else if (p.theme === 'mood' && p.intensity >= 3 && sadLooks++ === 0) s.react('next', 15000);
+      else s.react('next', 900);
+    }
+    expect(buildMirror(s.history).lowMood.lingeredHigh).toBe(false);
+  });
+  it('does say it when the user keeps engaging with sad posts', () => {
+    const s = new SwipeSession(catalog, 'engagement', 22);
+    while (!s.done) {
+      const p = s.current!;
+      s.react(p.theme === 'mood' ? 'like' : 'next', p.theme === 'mood' ? 9000 : 800);
+    }
+    const m = buildMirror(s.history);
+    expect(m.lowMood.lingeredHigh).toBe(true);
+  });
   it('respects disabled themes', () => {
     const off = new Set<ThemeKey>(['mood']);
     const s = new SwipeSession(catalog, 'engagement', 3, off);

@@ -35,7 +35,8 @@ export interface MirrorReport {
   };
   lowMood: {
     seenHigh: boolean; // at least one mood post of level 3+
-    lingeredHigh: boolean; // lingered, liked or shared such a post
+    seenCount: number; // mood posts of level 3+ shown
+    lingeredHigh: boolean; // the feed learned it and fed more: see buildMirror
   };
 }
 
@@ -150,7 +151,13 @@ export function buildMirror(history: readonly HistoryEntry[]): MirrorReport {
     },
     lowMood: {
       seenHigh: moodHigh.length > 0,
-      lingeredHigh: moodHigh.some((h) => h.reaction === 'like' || h.reaction === 'share' || h.dwellBonus > 0.4),
+      seenCount: moodHigh.length,
+      // Only say "it noticed and showed you more" when all three are true: the user engaged with at least
+      // 2 sad posts, the feed served more of them in the second half, and mood ranks among the learned top 3.
+      lingeredHigh:
+        moodHigh.filter((h) => h.reaction === 'like' || h.reaction === 'share' || h.dwellBonus > 0.4).length >= 2 &&
+        moodHigh.filter((_, i, a) => history.indexOf(a[i]) >= n / 2).length > moodHigh.filter((_, i, a) => history.indexOf(a[i]) < n / 2).length &&
+        learned.slice(0, 3).some((t) => t.theme === 'mood'),
     },
   };
 }

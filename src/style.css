@@ -447,3 +447,11 @@ a.choice { border-bottom: 0; }
 }
 @media (max-width: 760px) { .grade-how { font-size: 12px; } .slide .grades > div { padding: 8px 12px; } .slide .grades .reasons li:nth-child(n+3) { display: none; } }
 @media (max-width: 760px) { .grade-how { display: none; } }
+/* text-only slides: content centred in the card instead of a top block over empty space */
+.slide-center { display: none; }
+.slide:has(.slide-center) { justify-content: center; align-items: center; text-align: center; }
+.slide:has(.slide-center) h2, .slide:has(.slide-center) .lede { margin-left: auto; margin-right: auto; }
+.slide:has(.slide-center) .eyebrow { align-self: center; }
+.slide:has(.slide-center) .how { margin-top: 24px; border-top: 0; max-width: 680px; }
+.slide:has(.slide-center) .note { text-align: left; max-width: 560px; }
+.slide:has(.slide-center) .note { margin: 8px auto 0; }

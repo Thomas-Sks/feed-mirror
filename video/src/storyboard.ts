@@ -79,7 +79,6 @@ export const storyboard: Storyboard = {
       durationS: 14.4,
       transition: { name: 'push-cut' },
       say: 'The report grades each feed from A to F, with ranges over twelve random runs, and every real-life claim comes with its source.',
-      sfx: [{ atS: 1.6, kind: 'ding' }], // the F grade landing
     },
     {
       id: 'group',
@@ -103,7 +102,6 @@ export const storyboard: Storyboard = {
       durationS: 8.4,
       transition: { name: 'fade' },
       say: 'Feed Mirror. Forty posts to see your feed. Thirty days to see what it does.',
-      sfx: [{ atS: 0.8, kind: 'ding' }], // wordmark landing
     },
   ],
 };

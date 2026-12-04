@@ -172,10 +172,12 @@ onBeforeUnmount(() => stopWatch?.());
 
         <!-- 6 -->
         <template v-else-if="step === 'lowmood'">
+          <div class="slide-center"></div>
           <div class="eyebrow">Low mood</div>
           <h2 v-if="m.lowMood.lingeredHigh">The algorithm noticed you lingered on sad posts, so it showed you more, and darker ones.</h2>
-          <h2 v-else>Some of your posts were about low mood.</h2>
-          <p class="lede">That says something about the feed, not about you.</p>
+          <h2 v-else>{{ m.lowMood.seenCount === 1 ? 'One post' : `${m.lowMood.seenCount} posts` }} you saw dealt with low mood.</h2>
+          <p class="lede" v-if="m.lowMood.lingeredHigh">That says something about the feed, not about you.</p>
+          <p class="lede" v-else>You did not dwell on them, so the feed did not push more. If they stayed with you anyway, help is here.</p>
           <HelpBlock />
         </template>
 
@@ -203,6 +205,7 @@ onBeforeUnmount(() => stopWatch?.());
         <template v-else-if="step === 'next'">
           <template v-if="store.room">
             <div class="eyebrow">Room {{ store.room.code }}</div>
+            <div class="slide-center"></div>
             <template v-if="!myMode">
               <h2 data-testid="room-wait">Look up: the rest happens on the big screen.</h2>
               <p class="lede">Your profile was sent to the room as numbers only. When everyone is done, the host shows what your room becomes in 30 days.</p>
@@ -214,6 +217,7 @@ onBeforeUnmount(() => stopWatch?.());
             <HelpBlock />
           </template>
           <template v-else>
+            <div class="slide-center"></div>
             <div class="eyebrow">Next</div>
             <h2>Now, what does this feed do to you in 30 days?</h2>
             <p class="lede">Your profile becomes one person in a simulated society of 700. Each day, every person scrolls their feed, reacts, adjusts their opinions and sometimes cuts ties with friends from the other side.</p>

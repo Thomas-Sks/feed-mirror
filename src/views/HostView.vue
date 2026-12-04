@@ -167,6 +167,7 @@ function toggle(): void {
       <StoryDeck v-else title="Debrief" v-model="index" :steps="steps">
         <template #default="{ step }">
           <template v-if="step === 'reveal'">
+            <div class="slide-center"></div>
             <div class="eyebrow">The reveal</div>
             <h2 data-testid="reveal-banner">{{ eng.n }} of you had the engagement feed. {{ rem.n }} of you had a feed with remedies. Nobody was told.</h2>
             <p class="lede">Same catalogue of posts, same start. The only difference was the rule that picked the next post.</p>

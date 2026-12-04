@@ -107,6 +107,7 @@ const shift = (p: { op0: number; op1: number }): string => {
 
         <!-- 4. Tunnel -->
         <template v-else-if="step === 'tunnel'">
+          <div class="slide-center"></div>
           <div class="eyebrow">The tunnel</div>
           <h2>On the infinite feed, {{ oneIn(e.infinite.deepTunnelShare.median) }} ended up seeing mostly one topic.</h2>
           <p class="lede">Their last week was dominated by the theme that hooked them first. With remedies or a chronological feed: {{ oneIn(e.remedies.deepTunnelShare.median) }}.</p>
