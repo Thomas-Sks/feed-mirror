@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Engine tests + calibration",
+      "trigger": "PostFileSave",
+      "description": "When the simulation engine in src/core/engine/ is saved, run the engine tests and print the calibration of the 3 feeds (extremes, tolerance, posts/day, grade).",
+      "matcher": "src/core/engine/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "./scripts/hooks/on-engine-change.sh",
+        "timeout": 120
+      }
+    }
+  ]
+}

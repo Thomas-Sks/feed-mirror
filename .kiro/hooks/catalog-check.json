@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Catalog safety check",
+      "trigger": "PostFileSave",
+      "description": "When a post batch in src/content/ is saved, rebuild public/posts.json and run validate-posts (banned words, length, real entities, mood rules).",
+      "matcher": "src/content/(batch|moodPending).*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "./scripts/hooks/on-content-change.sh",
+        "timeout": 60
+      }
+    }
+  ]
+}

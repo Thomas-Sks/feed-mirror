@@ -26,6 +26,9 @@ A neuroscience model, two sociology models and a platform algorithm, stitched in
 npm install
 npm run dev            # http://localhost:5173 (app + room API)
 npm test               # engine and server tests
+npm run lint           # ESLint (JS, TypeScript, Vue recommended rules)
+npm run typecheck      # vue-tsc
+npm run check          # typecheck + lint + tests
 npm run calibrate      # 3 algorithms x 10 seeds, prints ranges
 npx tsx scripts/build-catalog.ts && npx tsx scripts/validate-posts.ts
 npm run build && npm run build:server && PORT=3000 npm start   # production server (bundled, no TypeScript at runtime)
@@ -34,6 +37,15 @@ node tests/e2e/group.mjs     # 1 host + 4 phones, same fit check
 # BASE_URL=https://... node tests/e2e/persona.mjs  runs the same checks against a deployed site
 ```
 No API key is needed. `LLM_API_KEY` and `LLM_MODEL` (see `.env.example`) only enable the optional screenshot check.
+
+## Kiro hooks (`.kiro/hooks/`)
+Run after a file is saved; each one prints only a short status, or the errors to fix.
+| Hook | Files | Runs |
+|---|---|---|
+| Catalog safety check | `src/content/batch*.ts`, `moodPending.ts` | rebuild `posts.json` + `validate-posts` |
+| ESLint + type-check | `.ts` / `.vue` in `src`, `server`, `scripts`, `tests` | ESLint on the file + `vue-tsc` |
+| Engine tests + calibration | `src/core/engine/*.ts` | engine tests + the 3-feed calibration |
+The commands live in `scripts/hooks/` so they can also be run by hand.
 
 ## Repository layout
 - `src/`, `server/`, `scripts/`, `tests/`: the app (below).

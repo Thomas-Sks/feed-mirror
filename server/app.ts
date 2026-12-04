@@ -22,15 +22,18 @@ const ipOf = (c: { req: { header: (n: string) => string | undefined } }): string
 const num = (v: unknown, lo: number, hi: number): number | null =>
   typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null;
 
-function parseSeed(b: any): AgentSeedDto | null {
+// Untrusted request bodies: read fields from a plain record, validate every value.
+type Body = Record<string, unknown> | null | undefined;
+
+function parseSeed(b: Body): AgentSeedDto | null {
   if (!b || !Array.isArray(b.interest) || b.interest.length !== 17) return null;
-  const interest = b.interest.map((x: unknown) => num(x, 0, 1));
+  const interest = (b.interest as unknown[]).map((x: unknown) => num(x, 0, 1));
   const tolerance = num(b.tolerance, 1, 4);
   const opinion = num(b.opinion, -1, 1);
   if (interest.some((x: number | null) => x === null) || tolerance === null || opinion === null) return null;
-  return { interest, tolerance, opinion };
+  return { interest: interest as number[], tolerance, opinion };
 }
-function parseSummary(b: any): SummaryDto | null {
+function parseSummary(b: Body): SummaryDto | null {
   if (!b) return null;
   const f = (k: string, lo: number, hi: number): number | null => num(b[k], lo, hi);
   const out = {

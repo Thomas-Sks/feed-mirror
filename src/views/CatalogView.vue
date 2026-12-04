@@ -21,7 +21,10 @@ watch([marks, comments], () => {
 
 const source = computed(() => (theme.value === 'pending' ? pending.value : store.catalog));
 const rows = computed(() => source.value.filter((p) => (theme.value === 'all' || theme.value === 'pending' || p.theme === theme.value) && (level.value === 'all' || p.intensity === Number(level.value))));
-function toggle(p: Post, m: Mark): void { marks.value[p.id] === m ? delete marks.value[p.id] : (marks.value[p.id] = m); }
+function toggle(p: Post, m: Mark): void {
+  if (marks.value[p.id] === m) delete marks.value[p.id];
+  else marks.value[p.id] = m;
+}
 const copied = ref(false);
 async function copyFeedback(): Promise<void> {
   const lines = [...store.catalog, ...pending.value]

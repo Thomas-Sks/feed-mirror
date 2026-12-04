@@ -35,7 +35,7 @@ export class RoomStore {
 
   create(hideMood = false): Room {
     this.sweep();
-    let code = '';
+    let code: string;
     do { code = Array.from({ length: 4 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join(''); } while (this.rooms.has(code));
     const room: Room = { code, hostToken: randomBytes(16).toString('hex'), status: 'lobby', createdAt: Date.now(), participants: new Map(), hideMood };
     this.rooms.set(code, room);

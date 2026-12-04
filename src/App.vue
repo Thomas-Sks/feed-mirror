@@ -33,7 +33,7 @@ const showFooter = computed(() => /^#\/(catalog)?$/.test(route.value) || route.v
 <template>
   <div class="shell" :class="{ app: !showFooter }">
     <header class="topbar">
-      <a class="wordmark" href="#/"><i><svg viewBox="0 0 24 24" fill="none" stroke="#2c2e2a" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg></i>Feed Mirror</a>
+      <a class="wordmark" href="#/"><i><svg viewBox="0 0 24 24" fill="none" stroke="#2c2e2a" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="3" /><path d="M9.5 8h5M9.5 12h5M9.5 16h3" /></svg></i>Feed Mirror</a>
       <nav v-if="!inRun" class="nav">
         <a href="#/host">Group mode</a>
         <a href="#/catalog">Catalog</a>

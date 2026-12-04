@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ESLint + type-check",
+      "trigger": "PostFileSave",
+      "description": "When a .ts or .vue file in src/, server/, scripts/ or tests/ is saved, run ESLint on it and the project type-check (vue-tsc).",
+      "matcher": "(src|server|scripts|tests)/.*\\.(ts|vue)$",
+      "action": {
+        "type": "command",
+        "command": "./scripts/hooks/on-code-change.sh",
+        "timeout": 120
+      }
+    }
+  ]
+}
