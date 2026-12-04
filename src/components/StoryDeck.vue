@@ -2,7 +2,7 @@
 // One finding at a time: a centred slide, Back / Next, arrow keys, progress segments.
 import { onBeforeUnmount, onMounted } from 'vue';
 
-const props = defineProps<{ steps: string[]; finishLabel?: string; finishHref?: string }>();
+const props = defineProps<{ steps: string[]; finishLabel?: string; finishHref?: string; title?: string }>();
 const index = defineModel<number>({ default: 0 });
 const emit = defineEmits<{ finish: [] }>();
 
@@ -21,6 +21,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 <template>
   <div class="deck">
     <div class="deck-head">
+      <span v-if="title" class="deck-title">{{ title }}</span>
       <div class="segments" role="tablist">
         <button v-for="(s, i) in steps" :key="s" :class="{ on: i <= index }" :aria-label="`Step ${i + 1}`" @click="go(i)"></button>
       </div>

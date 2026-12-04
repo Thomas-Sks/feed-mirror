@@ -49,9 +49,12 @@ async function reveal(): Promise<void> {
   worker.onmessage = (e: MessageEvent<Record<string, CityData>>) => { cities.value = e.data; simulating.value = false; worker.terminate(); };
   worker.postMessage({ seeds: Array.from({ length: 12 }, (_, i) => 101 + i * 7), groups: { infinite: seeds('engagement'), remedies: seeds('remedies') } });
 }
-onBeforeUnmount(() => { stop?.(); cancelAnimationFrame(raf); });
+onBeforeUnmount(() => { stop?.(); cancelAnimationFrame(raf); window.removeEventListener('resize', render); });
 
 // The two real halves of the room
+const LEVEL_WORD = ['', 'gentle', 'warm', 'heated', 'intense'];
+const word = (v: number): string => LEVEL_WORD[Math.max(1, Math.min(4, Math.round(v)))];
+const per100 = (x: number): number => Math.round(x * 100);
 const avg = (xs: number[]): number => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
 const pct = (x: number): string => `${Math.round(x * 100)}%`;
 function half(mode: ResultRow['mode']) {
@@ -89,6 +92,8 @@ function render(): void {
   if (canvasR.value && c.remedies) drawCity(canvasR.value, c.remedies.display, day.value);
 }
 watch([day, cities, index], async () => { await nextTick(); render(); });
+watch(index, (i) => { if (steps[i] === 'city' && !playing.value) { day.value = 0; toggle(); } });
+window.addEventListener('resize', render);
 function tick(t: number): void {
   if (!playing.value) return;
   day.value = Math.min(30, day.value + (last ? (t - last) / 1000 : 0) * 2.5);
@@ -126,26 +131,32 @@ function toggle(): void {
 
     <!-- Lobby and swiping -->
     <template v-else-if="state && state.status !== 'results'">
-      <div class="grid two" style="align-items: center; gap: 40px">
-        <div>
+      <div class="lobby">
+        <div class="lobby-main">
           <div class="eyebrow">{{ state.status === 'lobby' ? 'Room open' : 'Scrolling in progress' }}</div>
-          <h1>{{ state.status === 'lobby' ? 'Scan to join' : 'Phones down when you are done' }}</h1>
-          <p class="muted" style="margin-top: 12px">Or open <b>{{ base.replace(/^https?:\/\//, '') }}</b> and enter the code</p>
-          <div class="code" data-testid="room-code">{{ room.code }}</div>
-          <div v-if="isLocal && ips.length" class="small muted" style="margin-top: 10px">
-            Network address <select v-model="base"><option v-for="ip in ips" :key="ip" :value="`http://${ip}:${port}`">{{ ip }}</option></select>
+          <h2>{{ state.status === 'lobby' ? 'Scan the code to join' : 'Everyone is scrolling their own feed' }}</h2>
+          <template v-if="state.status === 'lobby'">
+            <p class="muted lobby-url">or open <b>{{ base.replace(/^https?:\/\//, '') }}</b> and type the code</p>
+            <div class="code" data-testid="room-code">{{ room.code }}</div>
+            <div v-if="isLocal && ips.length" class="small muted">
+              Network address <select v-model="base"><option v-for="ip in ips" :key="ip" :value="`http://${ip}:${port}`">{{ ip }}</option></select>
+            </div>
+          </template>
+          <p v-else class="lede">Each phone gets 40 posts picked live by its feed, from every reaction and from how long the person stays. When most phones are finished, show the results.</p>
+          <div class="lobby-count">
+            <div><span class="fig num" data-testid="count">{{ state.participants }}</span><span class="small muted">in the room</span></div>
+            <div v-if="state.status === 'swiping'"><span class="fig num" data-testid="done-count">{{ state.submitted }}</span><span class="small muted">finished</span></div>
           </div>
-          <div class="bigpair" style="margin: 28px 0">
-            <div><div class="label">in the room</div><div class="fig num" data-testid="count">{{ state.participants }}</div></div>
-            <div v-if="state.status === 'swiping'"><div class="label">finished</div><div class="fig num" data-testid="done-count">{{ state.submitted }}</div></div>
+          <div v-if="state.status === 'swiping'" class="track lobby-track"><div :style="{ width: (state.participants ? (state.submitted / state.participants) * 100 : 0) + '%' }"></div></div>
+          <div>
+            <button v-if="state.status === 'lobby'" class="btn primary big" data-testid="start" :disabled="state.participants < 1" @click="startSwipe">Start scrolling</button>
+            <button v-else class="btn primary big" data-testid="reveal" :disabled="state.submitted < 1" @click="reveal">Show the results</button>
           </div>
-          <button v-if="state.status === 'lobby'" class="btn primary big" data-testid="start" :disabled="state.participants < 1" @click="startSwipe">Start scrolling</button>
-          <button v-else class="btn primary big" data-testid="reveal" :disabled="state.submitted < 1" @click="reveal">Show the results</button>
         </div>
-        <div v-if="qr && state.status === 'lobby'" class="qr"><img :src="qr" alt="QR code to join the room" /><p>Scan to join</p></div>
-        <div v-else-if="state.status === 'swiping'" class="card">
-          <h3>What is happening</h3>
-          <p class="small muted" style="margin: 8px 0 0">Each phone gets 40 posts, picked live by its feed from every reaction and from how long the person stays. When most phones are finished, show the results.</p>
+        <div v-if="qr && state.status === 'lobby'" class="qr lobby-qr"><img :src="qr" alt="QR code to join the room" /><p>Room {{ room.code }}</p></div>
+        <div v-else-if="state.status === 'swiping'" class="qr lobby-qr lobby-wait">
+          <div class="room-code-small">Room <b>{{ room.code }}</b></div>
+          <p class="lede" style="text-align: left">Half of the phones have the engagement feed, half have the feed with remedies. Nobody knows which. You will reveal it at the debrief.</p>
         </div>
       </div>
     </template>
@@ -153,7 +164,7 @@ function toggle(): void {
     <!-- Debrief -->
     <template v-else-if="state && state.status === 'results'">
       <div v-if="simulating || !cities" class="loading"><div class="spin"></div>Simulating your room over 30 days</div>
-      <StoryDeck v-else v-model="index" :steps="steps">
+      <StoryDeck v-else title="Debrief" v-model="index" :steps="steps">
         <template #default="{ step }">
           <template v-if="step === 'reveal'">
             <div class="eyebrow">The reveal</div>
@@ -163,20 +174,21 @@ function toggle(): void {
           </template>
           <template v-else-if="step === 'intensity'">
             <div class="eyebrow">Escalation in this room</div>
-            <h2>The engagement half ended at {{ eng.iEnd.toFixed(1) }} out of 4. The remedies half, at {{ rem.iEnd.toFixed(1) }}.</h2>
-            <p class="lede">Average intensity of the last 8 posts each person saw. Both halves started around {{ ((eng.iStart + rem.iStart) / 2).toFixed(1) }}.</p>
+            <h2>In 40 posts, the engagement half went from {{ word(eng.iStart) }} posts to {{ word(eng.iEnd) }} ones.</h2>
+            <p class="lede">The remedies half ended on {{ word(rem.iEnd) }} posts. Everyone started in the same place: the only difference was the rule that picked the next post.</p>
             <div class="visual"><MetricCompare :rows="halves((h) => h.iEnd, (v) => v.toFixed(1))" :max="4" /></div>
+            <p class="how"><b>The scale.</b> 1 gentle (a recipe), 2 warm (a strong opinion), 3 heated (blame, outrage), 4 intense (ultimatums, fear). The bars show the average of each person's last 8 posts.</p>
           </template>
           <template v-else-if="step === 'tunnel'">
             <div class="eyebrow">The tunnel in this room</div>
-            <h2>One theme took {{ pct(eng.tunnel) }} of the engagement half's last 10 posts.</h2>
-            <p class="lede">With remedies: {{ pct(rem.tunnel) }}.</p>
+            <h2>By the end, {{ Math.round(eng.tunnel * 10) }} of the engagement half's last 10 posts were about the same topic.</h2>
+            <p class="lede">For the remedies half: {{ Math.round(rem.tunnel * 10) }} out of 10. The engagement feed digs into whatever hooked you first.</p>
             <div class="visual"><MetricCompare :rows="halves((h) => h.tunnel, pct)" :max="1" /></div>
             <p class="how">Small groups are noisy: with a handful of people, a gap between the halves can come from who happened to be where. Read it as an illustration.</p>
           </template>
           <template v-else-if="step === 'sides'">
             <div class="eyebrow">Taking sides in this room</div>
-            <h2 v-if="eng.aligned !== null">For the engagement half, {{ pct(eng.aligned) }} of side-taking posts agreed with them by the end.</h2>
+            <h2 v-if="eng.aligned !== null">By the end, {{ per100(eng.aligned) }} out of 100 opinions the engagement half saw already agreed with them.</h2>
             <h2 v-else>Too few people reacted to divisive posts to measure this.</h2>
             <div class="visual">
               <div class="bar-row"><span>Engagement feed</span><span></span><span class="val"><b>{{ eng.aligned === null ? 'n/a' : pct(eng.aligned) }}</b></span></div>
@@ -187,7 +199,8 @@ function toggle(): void {
           <template v-else-if="step === 'city'">
             <div class="eyebrow">30 days later</div>
             <h2>Your room, inside a town of 700.</h2>
-            <p class="lede">The yellow dots are you, the participants. Left: the engagement half. Right: the remedies half.</p>
+            <p class="lede">Yellow dots are you. Left: the engagement half. Right: the remedies half.</p>
+            <div class="slide-cities">
             <div class="controls">
               <button class="btn primary" @click="toggle">{{ playing ? 'Pause' : day >= 30 ? 'Replay' : 'Play 30 days' }}</button>
               <input type="range" min="0" max="30" step="0.05" v-model.number="day" aria-label="Day" />
@@ -197,10 +210,11 @@ function toggle(): void {
               <div class="city"><div class="city-head"><b class="small">{{ CITY_LABEL.infinite }}</b></div><canvas ref="canvasL"></canvas></div>
               <div class="city"><div class="city-head"><b class="small">{{ CITY_LABEL.remedies }}</b></div><canvas ref="canvasR"></canvas></div>
             </div>
+            </div>
           </template>
           <template v-else-if="step === 'grades' && cities.infinite && cities.remedies">
             <div class="eyebrow">Day 30</div>
-            <h2>{{ pct(cities.infinite.ensemble.extremeShare.median) }} extreme opinions with the engagement feed, {{ pct(cities.remedies.ensemble.extremeShare.median) }} with remedies.</h2>
+            <h2>After 30 days, {{ per100(cities.infinite.ensemble.extremeShare.median) }} people out of 100 had become hardliners with the engagement feed. {{ per100(cities.remedies.ensemble.extremeShare.median) }} with remedies.</h2>
             <div class="grades visual" style="grid-template-columns: 1fr 1fr">
               <div v-for="a in (['infinite', 'remedies'] as FeedAlgo[])" :key="a">
                 <div class="small">{{ CITY_LABEL[a] }}</div>

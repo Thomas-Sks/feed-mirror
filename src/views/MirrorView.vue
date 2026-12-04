@@ -85,12 +85,7 @@ onBeforeUnmount(() => stopWatch?.());
 
 <template>
   <div v-if="m">
-    <div class="page-head" style="text-align: center">
-      <div class="eyebrow">Your mirror</div>
-      <h1>What 40 posts taught the feed</h1>
-    </div>
-
-    <StoryDeck v-model="index" :steps="steps" :finish-label="store.room ? undefined : 'Simulate 30 days'" :finish-href="store.room ? undefined : '#/simulation'">
+    <StoryDeck title="Your mirror" v-model="index" :steps="steps" :finish-label="store.room ? undefined : 'Simulate 30 days'" :finish-href="store.room ? undefined : '#/simulation'">
       <template #default="{ step }">
         <!-- 1 -->
         <template v-if="step === 'learned'">

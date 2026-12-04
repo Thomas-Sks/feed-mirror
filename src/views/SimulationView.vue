@@ -10,6 +10,8 @@ if (!sessionRef.value || sessionRef.value.history.length === 0) window.location.
 const sides = ref<[FeedAlgo, FeedAlgo]>(['infinite', 'remedies']);
 const options: FeedAlgo[] = ['infinite', 'remedies', 'chronological'];
 const day = ref(0);
+const focus = ref(0); // phones show one city at a time
+const explain = ref(false);
 const playing = ref(false);
 const canvases = ref<(HTMLCanvasElement | null)[]>([null, null]);
 let raf = 0;
@@ -23,7 +25,10 @@ function render(): void {
   if (!c) return;
   sides.value.forEach((algo, i) => { const cv = canvases.value[i]; if (cv) drawCity(cv, c[algo].display, day.value); });
 }
-watch([day, sides, () => simState.status], async () => { await nextTick(); render(); }, { deep: true });
+watch([day, sides, focus, explain, () => simState.status], async () => { await nextTick(); render(); }, { deep: true });
+// Play the 30 days as soon as the simulation is ready.
+let autoplayed = false;
+watch(() => simState.status, (s) => { if (s === 'done' && !autoplayed) { autoplayed = true; day.value = 0; nextTick(toggle); } }, { immediate: true });
 
 function tick(t: number): void {
   if (!playing.value) return;
@@ -65,18 +70,34 @@ function statsFor(algo: FeedAlgo): { extremes: number; tol: string; posts: numbe
 </script>
 
 <template>
-  <div>
-    <div class="page-head">
-      <div class="eyebrow">Thirty days</div>
-      <h1>You, and 700 people, for a month</h1>
-      <p class="lede">The same society twice, with a different feed. Press play and watch where people drift.</p>
+  <div class="sim-screen">
+    <div class="sim-head">
+      <div>
+        <div class="eyebrow" style="margin-bottom: 6px">Thirty days</div>
+        <h2>You, and 700 people, for a month</h2>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background: var(--camp-b)"></i>camp B</span>
+        <span><i class="dot" style="background: #a09c92"></i>undecided</span>
+        <span><i class="dot" style="background: var(--camp-a)"></i>camp A</span>
+        <span><i class="dot" style="background: var(--color-sunshine-pop); outline: 2px solid var(--color-ink-black)"></i>you</span>
+      </div>
     </div>
-
-    <div class="reading">
-      <div><b>Each dot is a person.</b> Left to right: their opinion, from camp B to camp A. The shaded edges are extreme opinions.</div>
-      <div><b>Height is what they tolerate.</b> From 1 (gentle posts) to 4 (intense posts). A feed that escalates pushes people up.</div>
-      <div><b>You are the yellow dot.</b> The dashed line is your path. Thin lines flash when someone cuts a friend from the other side.</div>
-    </div>
+    <p class="sim-help">
+      Each dot is a person. <b>Left to right:</b> where they stand on divisive topics. <b>Higher up:</b> the more intense posts they have got used to.
+      <button class="linkish" data-testid="explain" @click="explain = !explain">{{ explain ? 'Hide' : 'What are camps A and B? Why three feeds?' }}</button>
+    </p>
+    <div v-if="explain" class="explain-backdrop" @click.self="explain = false"><div class="explain" role="dialog" aria-label="About the simulation">
+      <div>
+        <b>Camps A and B</b>
+        <p>Every divisive post in the app (politics, climate, dating, faith, money, news) takes one of two invented sides, like the Lantern bloc and the Granite bloc. Camp B is the far left of the map, camp A the far right. They are not real parties: the model only asks how far apart people end up, not who is right.</p>
+      </div>
+      <div>
+        <b>Why these three feeds</b>
+        <p><b>Infinite feed:</b> what engagement-driven platforms optimise. <b>Feed with remedies:</b> the fixes researchers and the EU Digital Services Act push for (capped intensity, variety, the other side, breaks). <b>Chronological:</b> the classic "latest first" feed, the one real studies have tested. Three is enough to compare the mechanisms; more feeds would blur the comparison.</p>
+      </div>
+      <button class="btn primary" style="grid-column: 1 / -1; justify-self: end" @click="explain = false">Got it</button>
+    </div></div>
 
     <div v-if="simState.status !== 'done' && simState.status !== 'error'" class="loading"><div class="spin"></div>Simulating 3 societies over 12 random seeds</div>
     <div v-else-if="simState.status === 'error'" class="card">The simulation could not start in this browser.</div>
@@ -87,8 +108,11 @@ function statsFor(algo: FeedAlgo): { extremes: number; tol: string; posts: numbe
         <input type="range" min="0" max="30" step="0.05" v-model.number="day" aria-label="Day" />
         <span class="day">Day {{ Math.floor(day) }}</span>
       </div>
+      <div class="city-tabs">
+        <button v-for="(algo, i) in sides" :key="i" class="pill-check" :class="{ on: focus === i }" @click="focus = i">{{ CITY_LABEL[algo] }}</button>
+      </div>
       <div class="sim-layout">
-        <div v-for="(algo, i) in sides" :key="i" class="city" :data-testid="'city-' + i">
+        <div v-for="(algo, i) in sides" :key="i" class="city" :class="{ focus: focus === i }" :data-testid="'city-' + i">
           <div class="city-head">
             <select :value="algo" :aria-label="`City ${i + 1} feed`" @change="(e) => (sides[i] = (e.target as HTMLSelectElement).value as FeedAlgo)">
               <option v-for="o in options" :key="o" :value="o">{{ CITY_LABEL[o] }}</option>
@@ -98,15 +122,15 @@ function statsFor(algo: FeedAlgo): { extremes: number; tol: string; posts: numbe
           <canvas :ref="(el) => (canvases[i] = el as HTMLCanvasElement)"></canvas>
           <div class="voice"><span>Your inner voice</span>"{{ voiceFor(algo) }}"</div>
           <div v-if="statsFor(algo)" class="city-stats">
-            <div><b>{{ statsFor(algo)!.extremes }}%</b>extreme</div>
-            <div><b>{{ statsFor(algo)!.tol }}</b>tolerance</div>
+            <div><b>{{ statsFor(algo)!.extremes }}%</b>hardline opinions</div>
+            <div><b>{{ statsFor(algo)!.tol }}</b>intensity they are used to, out of 4</div>
             <div><b>{{ statsFor(algo)!.posts }}</b>posts a day</div>
-            <div><b>{{ statsFor(algo)!.cuts }}</b>ties cut today</div>
+            <div><b>{{ statsFor(algo)!.cuts }}</b>friendships cut today</div>
           </div>
         </div>
       </div>
-      <p class="tiny muted" style="margin-top: 12px">The inner voice uses fixed templates, not AI. It only puts words on what the model computed for your dot.</p>
-      <div class="row" style="margin-top: 24px">
+      <div class="row sim-foot">
+        <span class="tiny">The inner voice uses fixed templates, not AI.</span>
         <a class="btn ghost" href="#/mirror">← Mirror</a>
         <span class="spacer"></span>
         <a class="btn primary big" href="#/report" data-testid="to-report">See the results →</a>
