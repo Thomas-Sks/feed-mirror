@@ -398,3 +398,12 @@ a.choice { border-bottom: 0; }
 .lobby-qr { height: auto; }
 .lobby-wait { padding: clamp(20px, 4vh, 40px); }
 .slide .visual.row { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px; }
+/* short screens: tighter rhythm so no slide needs to scroll */
+@media (max-height: 820px) {
+  .slide { padding-top: clamp(16px, 3vh, 32px); padding-bottom: clamp(14px, 2.6vh, 28px); }
+  .slide h2 { font-size: clamp(22px, min(3.2vw, 4.2vh), 40px); }
+  .slide .lede { margin-bottom: 10px; }
+  .slide .bar-row { padding: 2px 0; font-size: 14px; }
+  .slide .visual { padding: 10px 14px; }
+  .slide .how { padding-top: 8px; }
+}
