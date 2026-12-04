@@ -184,10 +184,10 @@ onBeforeUnmount(() => stopWatch?.());
           <div class="eyebrow">Optional</div>
           <h2>Does this look like your real feed?</h2>
           <p class="lede">Tick the themes you really see in your own feed.</p>
-          <div class="row visual">
+          <div class="row visual" style="margin-bottom: auto">
             <label v-for="t in top" :key="t.theme" class="pill-check"><input type="checkbox" :value="t.theme" v-model="checked" /> {{ THEME_LABEL[t.theme] }}</label>
           </div>
-          <p>Resemblance: <b class="num">{{ pct(similarity) }}</b> <span class="muted small">of the predicted themes. A rough check, not a measurement.</span></p>
+          <p class="how">Resemblance: <b class="num">{{ pct(similarity) }}</b> of the predicted themes. A rough check, not a measurement.</p>
           <div v-if="visionOn" data-testid="vision" style="margin-top: 12px">
             <hr class="rule" />
             <h3>Or compare with 3 to 5 screenshots</h3>

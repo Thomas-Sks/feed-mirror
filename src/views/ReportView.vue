@@ -79,7 +79,7 @@ const card = (step: string) => cards.find((c) => 'card-' + c.id === step)!;
           <h2>After a month on the infinite feed, {{ per100(e.infinite.extremeShare.median) }} people out of 100 had become hardliners.</h2>
           <p class="lede">With the feed with remedies, {{ per100(e.remedies.extremeShare.median) }} out of 100. Same people, same mostly moderate opinions on day 1: only the feed changed.</p>
           <div class="visual"><MetricCompare :rows="rows('extremeShare', pct)" :max="1" /></div>
-          <p class="how"><b>What "hardliner" means here.</b> Someone close to one end of the map, firmly in camp A or camp B (beyond 0.6 on a scale from -1 to +1). The model pulls people towards the posts they engage with (bounded confidence), with a boomerang when an aggressive post comes from the other side.</p>
+          <p class="how"><b>Hardliner:</b> someone firmly at one end of the map, in camp A or camp B. People drift towards the posts they engage with, and away from aggressive posts from the other side.</p>
         </template>
 
         <template v-else-if="step === 'tolerance'">
@@ -118,9 +118,9 @@ const card = (step: string) => cards.find((c) => 'card-' + c.id === step)!;
         <template v-else-if="step === 'gap'">
           <div class="eyebrow">The gap</div>
           <h2>On the infinite feed, the two camps drifted {{ times(e.infinite.campGap.median, e.remedies.campGap.median) }} further apart.</h2>
-          <p class="lede">Imagine the average person of each camp: with remedies they still stand fairly close. On the infinite feed they end up at opposite ends of the map.</p>
+          <p class="lede">With remedies, the average person of each camp still stands fairly close. On the infinite feed they end up at opposite ends.</p>
           <div class="visual"><MetricCompare :rows="rows('campGap', f2)" :max="2" /></div>
-          <p class="how"><b>Also in the model.</b> When too many friends are on the other side, people cut the farthest tie (Schelling's segregation rule). Friendship segregation ends between {{ f2(Math.min(...ALGOS.map((a) => e![a].segregation.median))) }} and {{ f2(Math.max(...ALGOS.map((a) => e![a].segregation.median))) }} in all three feeds: in this model, the feed matters more for opinions than for friendships.</p>
+          <p class="how"><b>Friendships.</b> People also cut ties with friends who are too far on the other side. In this model, that happens about as much with every feed: the feed changes opinions more than friendships.</p>
         </template>
 
         <template v-else-if="step === 'you'">

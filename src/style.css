@@ -397,3 +397,4 @@ a.choice { border-bottom: 0; }
 .shell.app .main > * > .btn { align-self: flex-start; }
 .lobby-qr { height: auto; }
 .lobby-wait { padding: clamp(20px, 4vh, 40px); }
+.slide .visual.row { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px; }
