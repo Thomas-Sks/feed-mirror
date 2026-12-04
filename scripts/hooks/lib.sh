@@ -2,7 +2,7 @@
 # Failure: details on stderr and exit 1, which Kiro shows as a warning (stdout is not guaranteed to reach the agent).
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || exit 0
-LOG="$ROOT/.kiro/hook-runs.log"
+mkdir -p "$ROOT/.cache"; LOG="$ROOT/.cache/hook-runs.log" # outside .kiro: nothing under .kiro may be git-ignored
 INPUT="$(cat 2>/dev/null || true)"
 # File path from the hook's JSON on stdin (path, file_path or tool_input.path), if any.
 HOOK_FILE="$(printf '%s' "$INPUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);const p=j.path??j.file_path??j.tool_input?.path??j.tool_input?.file_path??"";process.stdout.write(String(p))}catch{}})' 2>/dev/null)"
