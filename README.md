@@ -45,7 +45,7 @@ Run after a file is saved; each one prints only a short status, or the errors to
 | Catalog safety check | `src/content/batch*.ts`, `moodPending.ts` | rebuild `posts.json` + `validate-posts` |
 | ESLint + type-check | `.ts` / `.vue` in `src`, `server`, `scripts`, `tests` | ESLint on the file + `vue-tsc` |
 | Engine tests + calibration | `src/core/engine/*.ts` | engine tests + the 3-feed calibration |
-The commands live in `scripts/hooks/` so they can also be run by hand.
+The commands live in `scripts/hooks/` so they can also be run by hand (`echo '{"path":"src/views/HomeView.vue"}' | ./scripts/hooks/on-code-change.sh`). On success they print one line and exit 0; on failure they write the errors to stderr and exit 1, which Kiro shows as a warning. Every run is appended to `.kiro/hook-runs.log` (not versioned), which is how to check that a hook really fired.
 
 ## Repository layout
 - `src/`, `server/`, `scripts/`, `tests/`: the app (below).
