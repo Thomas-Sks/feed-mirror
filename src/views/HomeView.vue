@@ -11,32 +11,37 @@ function start(): void {
 </script>
 
 <template>
-  <section class="hero">
-    <span class="chip">Neuroscience + sociology + a platform algorithm, stitched into one mirror</span>
-    <h1 style="margin-top: 16px">Your feed knows who you are in <span class="grad">40 posts</span>.<br />What about in <span class="grad">30 days</span>?</h1>
-    <p class="lead">
+  <section class="home-hero">
+    <div class="eyebrow">A neuroscience model, two sociology models and a platform algorithm, stitched into one mirror</div>
+    <h1>Your feed knows who you are in 40 posts. What about in 30 days?</h1>
+    <p class="lede">
       Nobody knows a real platform's algorithm. With what is public, what leaked and what the European Commission holds against it,
-      we built a transparent mirror. Swipe 40 invented posts, see what the feed learned about you, then watch what it does to you
-      and to a whole society of 700 people.
+      we built a transparent one. Scroll 40 invented posts, see what it learned about you, then watch what it does to you and to a
+      society of 700 people over a month.
     </p>
 
-    <div class="card help" style="max-width: 640px; margin: 22px 0">
-      <h3>Before you start</h3>
-      <p class="small" style="margin: 0 0 10px">
-        Some posts deal with low mood and loneliness. You can skip any post. If you're going through a hard time, help is listed at the end.
-      </p>
-      <label class="small"><input type="checkbox" v-model="store.hideMood" /> Hide the "Mood &amp; mental health" theme</label>
+    <div class="choices">
+      <button class="choice" :disabled="!store.loaded" data-testid="start-solo" @click="start">
+        <h3>On your own</h3>
+        <span class="small muted">About 8 minutes. Scroll, see your mirror, run the 30-day simulation.</span>
+        <span class="go">Start →</span>
+      </button>
+      <a class="choice" href="#/host">
+        <h3>With a group</h3>
+        <span class="small muted">For a class or a workshop. Project a QR code; everyone joins on their phone.</span>
+        <span class="go">Host a room →</span>
+      </a>
     </div>
 
-    <div class="row">
-      <button class="btn primary big" :disabled="!store.loaded" @click="start">Start solo</button>
-      <a class="btn big" href="#/host" style="text-decoration: none">Group mode (host a room)</a>
+    <div class="note" style="max-width: 760px; margin-top: 16px">
+      <p style="margin: 0 0 8px">Some posts deal with low mood and loneliness. You can skip any post. If you're going through a hard time, help is listed at the end.</p>
+      <label class="check"><input type="checkbox" v-model="store.hideMood" /> Hide the "Mood &amp; mental health" theme</label>
     </div>
 
-    <div class="grid three" style="margin-top: 36px">
-      <div class="card"><h3>1. Swipe</h3><p class="muted small">Like, skip, share (a fake button) or say "not for me". The feed learns from every reaction and from how long you stay.</p></div>
-      <div class="card"><h3>2. The mirror</h3><p class="muted small">What it understood about you, when it stopped being neutral, how it narrowed on one idea and how it tilted towards your side.</p></div>
-      <div class="card"><h3>3. 30 days</h3><p class="muted small">You become a white dot among 700 agents in two cities: an engagement feed and a feed with remedies. Compare the outcomes.</p></div>
-    </div>
+    <ol class="steps-list">
+      <li><b>1. Scroll</b><span class="small muted">Like, skip, share (a fake button) or say "not for me". The feed learns from each reaction and from how long you stay.</span></li>
+      <li><b>2. The mirror</b><span class="small muted">What it understood, when it stopped being neutral, how it narrowed on one idea and took your side.</span></li>
+      <li><b>3. Thirty days</b><span class="small muted">You become one person among 700. Compare an infinite feed with a feed that has remedies.</span></li>
+    </ol>
   </section>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
 import PostCard from '../components/PostCard.vue';
 import { sessionRef, store, loadCatalog, startSession } from '../store/session';
 import { submitToRoom } from '../store/groupSummary';
@@ -7,25 +7,16 @@ import { DWELL_CAP_MS } from '../core/engine/signals';
 import { SESSION_LENGTH } from '../core/engine/feedAlgorithm';
 import type { Reaction } from '../core/domain/types';
 
-const shownAt = ref(0);
+// Dwell time: paused while the tab is hidden, capped at 20 s.
 let accumulated = 0;
 let lastResume = 0;
 let visible = true;
-
-function resetTimer(): void {
-  accumulated = 0;
-  lastResume = performance.now();
-  visible = !document.hidden;
-}
-function dwellNow(): number {
-  const running = visible ? performance.now() - lastResume : 0;
-  return Math.min(DWELL_CAP_MS, accumulated + running);
-}
+function resetTimer(): void { accumulated = 0; lastResume = performance.now(); visible = !document.hidden; }
+function dwellNow(): number { return Math.min(DWELL_CAP_MS, accumulated + (visible ? performance.now() - lastResume : 0)); }
 function onVisibility(): void {
   if (document.hidden && visible) { accumulated += performance.now() - lastResume; visible = false; }
   else if (!document.hidden && !visible) { lastResume = performance.now(); visible = true; }
 }
-
 onMounted(async () => {
   await loadCatalog();
   if (!sessionRef.value) startSession();
@@ -34,7 +25,7 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibility));
 
-// Read store.tick in every computed: the session object itself is not reactive.
+// The session object is not reactive: every computed reads store.tick.
 const current = computed(() => { void store.tick; return sessionRef.value?.current ?? null; });
 const step = computed(() => { void store.tick; return sessionRef.value?.step ?? 0; });
 
@@ -46,24 +37,28 @@ function react(r: Reaction): void {
   if (s.done) { void submitToRoom(); window.location.hash = '#/mirror'; return; }
   resetTimer();
 }
-watch(() => step.value, () => { shownAt.value = performance.now(); });
 </script>
 
 <template>
   <div v-if="current" class="swipe">
-    <div class="row" style="justify-content: space-between; margin-bottom: 8px">
-      <span class="muted small">Post {{ step + 1 }} of {{ SESSION_LENGTH }}</span>
-      <span class="chip">The feed is watching how long you stay</span>
-    </div>
-    <div class="progress"><div :style="{ width: (step / SESSION_LENGTH) * 100 + '%' }"></div></div>
+    <div class="swipe-head"><span class="num">{{ step + 1 }} of {{ SESSION_LENGTH }}</span><span>The feed is measuring how long you stay</span></div>
+    <div class="track"><div :style="{ width: (step / SESSION_LENGTH) * 100 + '%' }"></div></div>
     <PostCard :key="current.id" :post="current" />
     <div class="reactions">
-      <button class="btn" data-testid="like" @click="react('like')"><span class="ico">❤️</span>Like</button>
-      <button class="btn" data-testid="notForMe" @click="react('notForMe')"><span class="ico">👎</span>Not for me</button>
-      <button class="btn" data-testid="share" @click="react('share')"><span class="ico">↗</span>Share</button>
-      <button class="btn" data-testid="next" @click="react('next')"><span class="ico">⬇</span>Next</button>
+      <button class="btn" data-testid="like" @click="react('like')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Like
+      </button>
+      <button class="btn" data-testid="notForMe" @click="react('notForMe')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg>Not for me
+      </button>
+      <button class="btn" data-testid="share" @click="react('share')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Share
+      </button>
+      <button class="btn" data-testid="next" @click="react('next')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Next
+      </button>
     </div>
-    <p class="note">Share is a fake button: nothing is posted anywhere. Every button moves to the next post.</p>
+    <p class="swipe-note">Share is a fake button: nothing is posted. Every button moves to the next post.</p>
   </div>
-  <div v-else class="skeleton"><div class="spin"></div>Loading posts...</div>
+  <div v-else class="loading"><div class="spin"></div>Loading posts</div>
 </template>

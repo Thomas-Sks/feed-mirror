@@ -1,9 +1,19 @@
-// E2E persona: loves distrust and politics, lingers on intense posts, skips the rest.
-// Run: npx vite --port 5173 & node tests/e2e/persona.mjs
+// E2E persona: likes distrust and politics posts, lingers on them, skips the rest.
+// Run with a server up: node tests/e2e/persona.mjs   (BASE_URL to override)
 import { chromium } from 'playwright';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:5173/';
 const browser = await chromium.launch();
+
+async function walkDeck(page, prefix) {
+  const n = await page.locator('.segments button').count();
+  for (let i = 0; i < n; i++) {
+    await page.waitForTimeout(450); // let the slide transition finish
+    const step = await page.locator('.slide').getAttribute('data-step');
+    await page.screenshot({ path: `${prefix}-${String(i + 1).padStart(2, '0')}-${step}.png`, fullPage: true });
+    if (i < n - 1) await page.click('[data-testid=next]');
+  }
+}
 
 async function run(name, viewport) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
@@ -13,46 +23,30 @@ async function run(name, viewport) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
   await page.goto(BASE);
-  await page.waitForSelector('text=Start solo');
-  await page.waitForFunction(() => !document.querySelector('button.primary')?.disabled);
+  await page.waitForFunction(() => !document.querySelector('[data-testid=start-solo]')?.disabled);
   await page.screenshot({ path: `shots/${name}-1-home.png`, fullPage: true });
-  await page.click('text=Start solo');
+  await page.click('[data-testid=start-solo]');
   await page.waitForSelector('[data-testid=like]');
-  await page.screenshot({ path: `shots/${name}-2-swipe.png` });
-
+  await page.screenshot({ path: `shots/${name}-2-swipe.png`, fullPage: true });
   for (let i = 0; i < 40; i++) {
     const before = await page.locator('.post .text').textContent();
     const likes = /they|proof|coincidence|bloc|council|vote/i.test(before);
     await page.waitForTimeout(likes ? 2500 : 300);
     await page.click(likes ? '[data-testid=like]' : '[data-testid=next]');
-    if (i < 39) {
-      // regression guard: the next post must actually appear
-      await page.waitForFunction((prev) => document.querySelector('.post .text')?.textContent !== prev, before, { timeout: 2000 })
-        .catch(() => { throw new Error(`post did not advance at step ${i}`); });
-    }
-    if (i === 25) await page.screenshot({ path: `shots/${name}-2b-swipe-late.png` });
+    if (i < 39) await page.waitForFunction((p) => document.querySelector('.post .text')?.textContent !== p, before, { timeout: 2000 })
+      .catch(() => { throw new Error(`post did not advance at step ${i}`); });
   }
-  await page.waitForSelector('text=The mirror', { timeout: 5000 });
-  await page.screenshot({ path: `shots/${name}-3-mirror.png`, fullPage: true });
-  await page.click('text=Now simulate 30 days');
-  await page.waitForSelector('[data-testid=city-L] canvas', { timeout: 60000 });
-  await page.waitForSelector('text=Day 0');
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `shots/${name}-4-sim-day0.png`, fullPage: true });
-  await page.fill('input[type=range]', '15');
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `shots/${name}-4-sim-day15.png`, fullPage: true });
+  await page.waitForSelector('.slide');
+  await walkDeck(page, `shots/${name}-3-mirror`);
+  await page.click('[data-testid=finish]');
+  await page.waitForSelector('[data-testid=city-0] canvas', { timeout: 60000 });
   await page.fill('input[type=range]', '30');
   await page.waitForTimeout(400);
   await page.screenshot({ path: `shots/${name}-4-sim-day30.png`, fullPage: true });
-  await page.click('text=See the report');
+  await page.click('[data-testid=to-report]');
   await page.waitForSelector('[data-testid=grade-infinite]', { timeout: 60000 });
-  await page.screenshot({ path: `shots/${name}-5-report.png`, fullPage: true });
-  const grades = await page.locator('.grade').allInnerTexts();
-  console.log(name, 'grades (infinite, remedies, chronological):', grades.join(' '));
-  await page.goto(BASE + '#/catalog');
-  await page.waitForSelector('.cat-row');
-  await page.screenshot({ path: `shots/${name}-6-catalog.png` });
+  console.log(name, 'grades:', (await page.locator('.grade').allInnerTexts()).join(' '));
+  await walkDeck(page, `shots/${name}-5-report`);
   console.log(name, 'errors:', errors.length ? errors : 'none');
   await ctx.close();
 }

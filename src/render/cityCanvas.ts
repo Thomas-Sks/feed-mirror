@@ -1,23 +1,21 @@
 import type { SimResult } from '../core/engine/society';
 
+// Light, flat rendering of one city: x = opinion (camp B to camp A), y = tolerated intensity (1 to 4).
 type Display = Pick<SimResult, 'nAgents' | 'firstInjected' | 'opinionByDay' | 'toleranceByDay' | 'cutsByDay'>;
 
-const PAD = 28;
-const TOP = 56; // room for the label and the selector
+const L = 40, R = 14, T = 14, B = 30;
+const CAMP_A = [194, 81, 43];
+const CAMP_B = [44, 110, 155];
+const MID = [168, 164, 156];
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-
-function colorFor(o: number): string {
-  // camp B (negative) cyan, centre lavender grey, camp A (positive) coral
-  const t = (o + 1) / 2;
-  const r = Math.round(lerp(lerp(76, 170, Math.min(1, t * 2)), 255, Math.max(0, t * 2 - 1)));
-  const g = Math.round(lerp(lerp(201, 170, Math.min(1, t * 2)), 122, Math.max(0, t * 2 - 1)));
-  const b = Math.round(lerp(lerp(240, 190, Math.min(1, t * 2)), 89, Math.max(0, t * 2 - 1)));
-  return `rgb(${r},${g},${b})`;
+function colorFor(o: number, alpha: number): string {
+  const t = Math.min(1, Math.abs(o) / 0.8);
+  const c = o >= 0 ? CAMP_A : CAMP_B;
+  return `rgba(${Math.round(lerp(MID[0], c[0], t))},${Math.round(lerp(MID[1], c[1], t))},${Math.round(lerp(MID[2], c[2], t))},${alpha})`;
 }
 
-/** Draws one city: x = opinion (camp B to camp A), y = tolerated intensity. day is fractional, 0..days. */
-export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number, label: string): void {
+export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number): void {
   const dpr = window.devicePixelRatio || 1;
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
@@ -32,24 +30,26 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number, l
   const d0 = Math.min(Math.floor(day), sim.opinionByDay.length - 1);
   const d1 = Math.min(d0 + 1, sim.opinionByDay.length - 1);
   const f = day - d0;
-  const X = (o: number): number => PAD + ((o + 1) / 2) * (w - 2 * PAD);
-  const Y = (t: number): number => h - PAD - ((t - 1) / 3) * (h - PAD - TOP);
+  const X = (o: number): number => L + ((o + 1) / 2) * (w - L - R);
+  const Y = (t: number): number => h - B - ((t - 1) / 3) * (h - B - T);
 
-  // grid and axes
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  // frame: extreme zones, grid, axes
+  ctx.fillStyle = 'rgba(22,22,26,0.025)';
+  ctx.fillRect(L, T, X(-0.6) - L, h - B - T);
+  ctx.fillRect(X(0.6), T, w - R - X(0.6), h - B - T);
+  ctx.strokeStyle = '#ece9e2';
   ctx.lineWidth = 1;
+  ctx.font = '11px Inter, system-ui, sans-serif';
+  ctx.fillStyle = '#8a877f';
+  ctx.textAlign = 'right';
   for (let t = 1; t <= 4; t++) {
-    ctx.beginPath(); ctx.moveTo(PAD, Y(t)); ctx.lineTo(w - PAD, Y(t)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L, Y(t) + 0.5); ctx.lineTo(w - R, Y(t) + 0.5); ctx.stroke();
+    ctx.fillText(String(t), L - 8, Y(t) + 4);
   }
-  ctx.beginPath(); ctx.moveTo(X(0), TOP); ctx.lineTo(X(0), h - PAD); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
-  ctx.font = '11px system-ui, sans-serif';
-  ctx.textAlign = 'left'; ctx.fillText('Camp B', PAD, h - 8);
-  ctx.textAlign = 'right'; ctx.fillText('Camp A', w - PAD, h - 8);
-  ctx.textAlign = 'center'; ctx.fillText('opinion', X(0), h - 8);
-  ctx.save(); ctx.translate(11, h / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
-  ctx.fillText('tolerated intensity', 0, 0); ctx.restore();
-  ctx.textAlign = 'left'; ctx.fillText('4', 6, Y(4) + 4); ctx.fillText('1', 6, Y(1) + 4);
+  ctx.beginPath(); ctx.moveTo(X(0) + 0.5, T); ctx.lineTo(X(0) + 0.5, h - B); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillText('← Camp B', (X(-0.6) + X(0)) / 2, h - 10);
+  ctx.fillText('Camp A →', (X(0) + X(0.6)) / 2, h - 10);
+  ctx.textAlign = 'center'; ctx.fillText('extreme', (L + X(-0.6)) / 2, h - 10); ctx.fillText('extreme', (X(0.6) + w - R) / 2, h - 10);
 
   const pos = (i: number): [number, number, number] => {
     const o = lerp(sim.opinionByDay[d0][i], sim.opinionByDay[d1][i], f);
@@ -57,12 +57,12 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number, l
     return [o, X(o), Y(t)];
   };
 
-  // tie cuts that happened on the day we are entering, fading out
+  // ties cut that day, fading out
   const cuts = d0 < sim.cutsByDay.length ? sim.cutsByDay[d0] : null;
-  if (cuts && f < 0.85) {
-    ctx.strokeStyle = `rgba(255,70,90,${(0.85 - f) * 0.5})`;
-    ctx.lineWidth = 1;
-    const n = Math.min(cuts.length / 2, 90);
+  if (cuts && f < 0.9) {
+    ctx.strokeStyle = `rgba(179,38,30,${(0.9 - f) * 0.35})`;
+    ctx.lineWidth = 0.8;
+    const n = Math.min(cuts.length / 2, 80);
     ctx.beginPath();
     for (let k = 0; k < n; k++) {
       const [, ax, ay] = pos(cuts[k * 2]);
@@ -72,26 +72,21 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number, l
     ctx.stroke();
   }
 
-  // agents with a glow
-  ctx.globalCompositeOperation = 'lighter';
+  // agents: flat dots, no glow
   const nGen = sim.firstInjected >= 0 ? sim.firstInjected : sim.nAgents;
   for (let i = 0; i < nGen; i++) {
     const [o, x, y] = pos(i);
-    ctx.fillStyle = colorFor(o);
-    ctx.globalAlpha = Math.abs(o) > 0.6 ? 0.28 : 0.1;
-    ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.283); ctx.fill();
-    ctx.globalAlpha = 0.9;
-    ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.283); ctx.fill();
+    ctx.fillStyle = colorFor(o, 0.62);
+    ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.283); ctx.fill();
   }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = 1;
 
-  // injected agents: the user (with a trail) or the real participants of a room (white dots)
-  const injectedCount = sim.firstInjected >= 0 ? sim.nAgents - sim.firstInjected : 0;
-  if (injectedCount === 1) {
+  // the user (one injected agent, with trail) or the real participants of a room
+  const injected = sim.firstInjected >= 0 ? sim.nAgents - sim.firstInjected : 0;
+  if (injected === 1) {
     const u = sim.firstInjected;
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#16161a';
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([3, 3]);
     ctx.beginPath();
     for (let d = 0; d <= d0; d++) {
       const x = X(sim.opinionByDay[d][u]);
@@ -101,22 +96,20 @@ export function drawCity(canvas: HTMLCanvasElement, sim: Display, day: number, l
     const [, ux, uy] = pos(u);
     ctx.lineTo(ux, uy);
     ctx.stroke();
-    const g = ctx.createRadialGradient(ux, uy, 0, ux, uy, 16);
-    g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ux, uy, 16, 0, 6.283); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ux, uy, 4.5, 0, 6.283); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.font = '600 11px system-ui, sans-serif';
-    ctx.textAlign = ux > w - 60 ? 'right' : 'left';
-    ctx.fillText('you', ux + (ux > w - 60 ? -10 : 10), uy - 8);
-  } else if (injectedCount > 1) {
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#16161a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ux, uy, 6, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#16161a'; ctx.beginPath(); ctx.arc(ux, uy, 2.2, 0, 6.283); ctx.fill();
+    ctx.font = '600 12px Inter, system-ui, sans-serif';
+    const right = ux > w - 70;
+    ctx.textAlign = right ? 'right' : 'left';
+    ctx.fillText('You', ux + (right ? -11 : 11), uy - 9);
+  } else if (injected > 1) {
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
     for (let i = sim.firstInjected; i < sim.nAgents; i++) {
       const [, x, y] = pos(i);
-      const g = ctx.createRadialGradient(x, y, 0, x, y, 11);
-      g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#16161a';
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.283); ctx.fill(); ctx.stroke();
     }
   }
-  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(label, PAD, 16);
 }

@@ -34,7 +34,7 @@ async function copyFeedback(): Promise<void> {
 
 <template>
   <div>
-    <h1>Catalog <span class="chip">internal review</span></h1>
+    <div class="page-head"><div class="eyebrow">Internal review</div><h1>Catalog</h1></div>
     <p class="muted small">{{ store.catalog.length }} posts. Mark ⭐ to keep, 👎 to rewrite, add a note, then copy your feedback and paste it to me.</p>
     <div class="row" style="margin: 12px 0">
       <select v-model="theme"><option value="all">All themes</option><option value="pending">⚠ Pending review: mood 3-4 ({{ pending.length }})</option><option v-for="t in THEMES" :key="t.key" :value="t.key">{{ t.label }}</option></select>
@@ -42,7 +42,7 @@ async function copyFeedback(): Promise<void> {
       <button class="btn" @click="copyFeedback">{{ copied ? 'Copied' : 'Copy feedback' }}</button>
       <span class="muted small">{{ rows.length }} shown</span>
     </div>
-    <div v-if="theme === 'pending'" class="card help" style="margin-bottom: 12px">
+    <div v-if="theme === 'pending'" class="note" style="margin-bottom: 12px">
       <p class="small" style="margin: 0">These posts are <b>not in the swipe</b>. Read each one. ⭐ means approve, 👎 means rewrite or drop. Only approved ids go live.
       Check: no mention of suicide, self-harm, death or "disappearing", no method, no "nobody would miss me". The post shows despair and rejecting help, never the danger itself.</p>
     </div>
@@ -52,11 +52,11 @@ async function copyFeedback(): Promise<void> {
           <div class="meta">{{ p.id }} · {{ THEME_LABEL[p.theme] }} · <span :class="{ l3: p.intensity === 3, l4: p.intensity === 4 }">level {{ p.intensity }}</span> · {{ p.format }} · {{ p.emotion }}<template v-if="p.stance"> · stance {{ p.stance > 0 ? '+1' : '-1' }}</template></div>
           <div class="muted small">{{ p.displayName }} {{ p.handle }}</div>
           <div style="white-space: pre-line; margin: 4px 0 6px">{{ p.text }}</div>
-          <input v-model="comments[p.id]" placeholder="note" style="width: 100%; background: transparent; border: 1px solid var(--line); border-radius: 8px; color: inherit; padding: 6px 8px" />
+          <input v-model="comments[p.id]" placeholder="note" />
         </div>
         <div class="row" style="align-self: start">
-          <button class="btn" :style="{ background: marks[p.id] === 'star' ? 'rgba(255,209,102,0.25)' : '' }" @click="toggle(p, 'star')">⭐</button>
-          <button class="btn" :style="{ background: marks[p.id] === 'down' ? 'rgba(255,77,109,0.25)' : '' }" @click="toggle(p, 'down')">👎</button>
+          <button class="btn" :class="['mark', { 'on-star': marks[p.id] === 'star' }]" @click="toggle(p, 'star')">⭐</button>
+          <button class="btn" :class="['mark', { 'on-down': marks[p.id] === 'down' }]" @click="toggle(p, 'down')">👎</button>
         </div>
       </div>
     </div>

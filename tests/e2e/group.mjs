@@ -43,6 +43,8 @@ await Promise.all(phones.map(async (page, i) => {
     await page.click(likes ? '[data-testid=like]' : '[data-testid=next]');
     if (n < 39) await page.waitForFunction((p) => document.querySelector('.post .text')?.textContent !== p, before, { timeout: 3000 });
   }
+  await page.waitForSelector('.slide');
+  await page.click('.segments button:last-child');
   await page.waitForSelector('[data-testid=room-wait]');
 }));
 await phones[0].screenshot({ path: 'shots/group-3-phone-wait.png', fullPage: true });
@@ -50,12 +52,18 @@ await host.waitForFunction(() => document.querySelector('[data-testid=done-count
 await host.screenshot({ path: 'shots/group-4-host-swiping.png' });
 await host.click('[data-testid=reveal]');
 await host.waitForSelector('[data-testid=reveal-banner]', { timeout: 60000 });
-await host.waitForTimeout(500);
-await host.fill('input[type=range]', '30');
-await host.waitForTimeout(500);
-await host.screenshot({ path: 'shots/group-5-host-debrief.png', fullPage: true });
-await phones[1].waitForSelector('text=The reveal', { timeout: 10000 });
+await host.waitForTimeout(300);
+await host.screenshot({ path: 'shots/group-5a-debrief-reveal.png', fullPage: true });
+const banner = (await host.locator('[data-testid=reveal-banner]').innerText()).replace(/\s+/g, ' ');
+for (let i = 1; i < 6; i++) {
+  await host.click('[data-testid=next]');
+  await host.waitForTimeout(450);
+  const step = await host.locator('.slide').getAttribute('data-step');
+  if (step === 'city') { await host.fill('input[type=range]', '30'); await host.waitForTimeout(400); }
+  await host.screenshot({ path: `shots/group-5${'abcdef'[i]}-debrief-${step}.png`, fullPage: true });
+}
+await phones[1].waitForSelector('text=You had the', { timeout: 10000 });
 await phones[1].screenshot({ path: 'shots/group-6-phone-reveal.png', fullPage: true });
-console.log('banner:', (await host.locator('[data-testid=reveal-banner]').innerText()).replace(/\s+/g, ' '));
+console.log('banner:', banner);
 console.log('errors:', errors.length ? errors : 'none');
 await browser.close();

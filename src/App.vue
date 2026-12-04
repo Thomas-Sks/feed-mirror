@@ -25,18 +25,22 @@ const view = computed(() => {
   if (r.startsWith('/join')) return JoinView;
   return HomeView;
 });
+const inRun = computed(() => /^#\/(swipe|join)/.test(route.value));
 </script>
 
 <template>
   <div class="shell">
     <header class="topbar">
-      <a class="brand" href="#/"><span class="logo"></span>Feed Mirror</a>
-      <nav class="nav"><a href="#/catalog">Catalog (review)</a></nav>
+      <a class="wordmark" href="#/">Feed Mirror</a>
+      <nav v-if="!inRun" class="nav">
+        <a href="#/host">Group mode</a>
+        <a href="#/catalog">Catalog</a>
+      </nav>
     </header>
     <component :is="view" />
-    <p class="footer-note">
+    <p class="footer">
       Feed Mirror compares mechanisms in a transparent model. It is not a copy of any real platform's algorithm, not a prediction,
-      not a psychological or addiction diagnosis. All posts are original and invented. Nothing you do here is sent anywhere.
+      and not a psychological or addiction diagnosis. Every post is original and invented. Nothing you do here is sent to anyone.
     </p>
   </div>
 </template>
