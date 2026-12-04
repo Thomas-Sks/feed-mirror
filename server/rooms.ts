@@ -1,19 +1,21 @@
 // In-memory group rooms. No accounts, no names, no persistence: rooms expire after 3 hours.
 import { randomBytes, randomUUID } from 'node:crypto';
+import type { HistoryEntry, Post, Reaction, ThemeKey } from '../src/core/domain/types';
+import { SwipeSession } from '../src/core/engine/session';
+import { mirrorSummary, profileToAgent, type MirrorSummary } from '../src/core/engine/profileAgent';
+import type { AgentSeed } from '../src/core/engine/society';
 
 export type RoomStatus = 'lobby' | 'swiping' | 'results';
 export type RoomMode = 'engagement' | 'remedies';
 
-export interface AgentSeedDto { interest: number[]; tolerance: number; opinion: number }
-export interface SummaryDto {
-  intensityStart: number; intensityEnd: number;
-  topShareFirst10: number; topShareLast10: number;
-  leanEnd: number; stancePosts: number; alignedStart: number; alignedEnd: number;
-  lockInPost: number | null;
-}
+/** One participant. Their feed runs here, so their phone never learns which half they are in. */
 export interface Participant {
-  id: string; mode: RoomMode; submitted: boolean; seed?: AgentSeedDto; summary?: SummaryDto;
+  id: string; mode: RoomMode; submitted: boolean;
+  session?: SwipeSession; seed?: AgentSeed; summary?: MirrorSummary;
 }
+export type FeedStep =
+  | { post: Post; step: number; done: false }
+  | { step: number; done: true; history: HistoryEntry[]; profile: SwipeSession['profile'] };
 export interface Room {
   code: string; hostToken: string; status: RoomStatus; createdAt: number;
   participants: Map<string, Participant>; hideMood: boolean;
@@ -79,11 +81,27 @@ export class RoomStore {
   start(room: Room): void { if (room.status === 'lobby') { room.status = 'swiping'; this.emit(room); } }
   reveal(room: Room): void { if (room.status !== 'lobby') { room.status = 'results'; this.emit(room); } }
 
-  submit(room: Room, id: string, seed: AgentSeedDto, summary: SummaryDto): boolean {
+  /**
+   * Advances a participant's feed: no reaction starts it (or returns the current post), a reaction moves to the next post.
+   * After the 40th post, the server computes the profile and summary itself (nothing the phone could tamper with).
+   */
+  feed(room: Room, id: string, catalog: readonly Post[], reaction?: Reaction, dwellMs?: number): FeedStep | null {
     const p = room.participants.get(id);
-    if (!p || room.status === 'lobby' || p.submitted) return false;
-    p.seed = seed; p.summary = summary; p.submitted = true;
-    this.emit(room);
-    return true;
+    if (!p || room.status === 'lobby') return null;
+    if (!p.session) {
+      const off = new Set<ThemeKey>(room.hideMood ? ['mood'] : []);
+      p.session = new SwipeSession(catalog, p.mode, randomBytes(4).readUInt32LE(0), off);
+    }
+    const s = p.session;
+    if (reaction && !s.done) s.react(reaction, dwellMs ?? 0);
+    if (s.done && !p.submitted) {
+      p.seed = profileToAgent(s.profile);
+      p.summary = mirrorSummary(s.history);
+      p.submitted = true;
+      this.emit(room);
+    }
+    return s.done
+      ? { step: s.step, done: true, history: s.history, profile: s.profile }
+      : { post: s.current!, step: s.step, done: false };
   }
 }

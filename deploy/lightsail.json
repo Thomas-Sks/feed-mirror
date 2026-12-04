@@ -2,13 +2,26 @@
   "containers": {
     "app": {
       "image": ":feed-mirror.app.1",
-      "environment": { "NODE_ENV": "production", "PORT": "3000" },
-      "ports": { "3000": "HTTP" }
+      "environment": {
+        "NODE_ENV": "production",
+        "PORT": "3000",
+        "TRUST_PROXY": "1"
+      },
+      "ports": {
+        "3000": "HTTP"
+      }
     }
   },
   "publicEndpoint": {
     "containerName": "app",
     "containerPort": 3000,
-    "healthCheck": { "path": "/api/info", "intervalSeconds": 10, "timeoutSeconds": 4, "healthyThreshold": 2, "unhealthyThreshold": 3, "successCodes": "200" }
+    "healthCheck": {
+      "path": "/api/info",
+      "intervalSeconds": 10,
+      "timeoutSeconds": 4,
+      "healthyThreshold": 2,
+      "unhealthyThreshold": 3,
+      "successCodes": "200"
+    }
   }
 }

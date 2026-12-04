@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import PostCard from '../components/PostCard.vue';
 import { sessionRef, store, loadCatalog, startSession } from '../store/session';
-import { submitToRoom } from '../store/groupSummary';
 import { DWELL_CAP_MS } from '../core/engine/signals';
 import { SESSION_LENGTH } from '../core/engine/feedAlgorithm';
 import type { Reaction } from '../core/domain/types';
@@ -29,12 +28,23 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisibil
 const current = computed(() => { void store.tick; return sessionRef.value?.current ?? null; });
 const step = computed(() => { void store.tick; return sessionRef.value?.step ?? 0; });
 
-function react(r: Reaction): void {
+const sending = ref(false);
+const failed = ref(false);
+async function react(r: Reaction): Promise<void> {
   const s = sessionRef.value;
-  if (!s || s.done) return;
-  s.react(r, dwellNow());
+  if (!s || s.done || sending.value) return;
+  sending.value = true;
+  failed.value = false;
+  try {
+    await s.react(r, dwellNow()); // group mode: a round trip to the server, which picks the next post
+  } catch {
+    failed.value = true; // keep the same post; the participant can tap again
+    return;
+  } finally {
+    sending.value = false;
+  }
   store.tick++;
-  if (s.done) { void submitToRoom(); window.location.hash = '#/mirror'; return; }
+  if (s.done) { window.location.hash = '#/mirror'; return; }
   resetTimer();
 }
 </script>
@@ -58,6 +68,7 @@ function react(r: Reaction): void {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>Next
       </button>
     </div>
+    <p v-if="failed" class="swipe-note" role="alert">Connection lost. Tap again to continue.</p>
     <p class="swipe-note">Share is a fake button: nothing is posted. Every button moves to the next post.</p>
   </div>
   <div v-else class="loading"><div class="spin"></div>Loading posts</div>

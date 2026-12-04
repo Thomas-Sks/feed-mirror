@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { loadCatalog, startSession, store } from '../store/session';
+import { loadCatalog, startRemoteSession, store } from '../store/session';
 import { roomApi, watchRoom, type RoomState } from '../adapters/roomApi';
 
 const code = (window.location.hash.split('/')[2] ?? '').toUpperCase();
@@ -13,11 +13,16 @@ onMounted(async () => {
   try {
     await loadCatalog();
     const j = await roomApi.join(code);
-    store.room = { code, participantId: j.participantId, mode: j.mode, submitted: false };
+    store.room = { code, participantId: j.participantId };
     store.hideMood = j.hideMood;
     stop = watchRoom(code, (s) => {
       state.value = s;
-      if (s.status === 'swiping' && !started) { started = true; startSession(j.mode); window.location.hash = '#/swipe'; }
+      if (s.status === 'swiping' && !started) {
+        started = true;
+        startRemoteSession(code, j.participantId)
+          .then(() => { window.location.hash = '#/swipe'; })
+          .catch(() => { started = false; error.value = 'Could not start your feed. Check the connection and reload.'; });
+      }
     });
   } catch {
     error.value = 'This room is closed, full or does not exist. Ask the host for the code on the screen.';

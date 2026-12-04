@@ -1,10 +1,12 @@
 import { reactive, shallowRef } from 'vue';
 import type { Post, ThemeKey } from '../core/domain/types';
 import { SwipeSession } from '../core/engine/session';
-import { THEME_KEYS } from '../core/domain/types';
+import { profileToAgent } from '../core/engine/profileAgent';
 import type { AgentSeed } from '../core/engine/society';
+import { RemoteSwipeSession } from '../adapters/remoteSession';
 
-export interface RoomMembership { code: string; participantId: string; mode: 'engagement' | 'remedies'; submitted: boolean }
+/** Group membership. The feed this participant got is not known here: the server keeps it until the reveal. */
+export interface RoomMembership { code: string; participantId: string }
 
 export const store = reactive({
   room: null as RoomMembership | null,
@@ -14,7 +16,8 @@ export const store = reactive({
   tick: 0, // bumped after each reaction so views re-render
 });
 
-export const sessionRef = shallowRef<SwipeSession | null>(null);
+/** Solo: the feed runs in the browser. Group: it runs on the server. */
+export const sessionRef = shallowRef<SwipeSession | RemoteSwipeSession | null>(null);
 
 export async function loadCatalog(): Promise<void> {
   if (store.loaded) return;
@@ -23,20 +26,21 @@ export async function loadCatalog(): Promise<void> {
   store.loaded = true;
 }
 
-export function startSession(mode: 'engagement' | 'remedies' = 'engagement'): void {
+export function startSession(): void {
   const disabled = new Set<ThemeKey>(store.hideMood ? ['mood'] : []);
-  sessionRef.value = new SwipeSession(store.catalog, mode, Math.floor(Math.random() * 2 ** 31), disabled);
+  sessionRef.value = new SwipeSession(store.catalog, 'engagement', Math.floor(Math.random() * 2 ** 31), disabled);
   store.tick++;
 }
 
-/** Turns the swipe profile into the user's dot that enters the simulated society. */
+export async function startRemoteSession(code: string, participantId: string): Promise<void> {
+  const s = new RemoteSwipeSession(code, participantId);
+  await s.start();
+  sessionRef.value = s;
+  store.tick++;
+}
+
+/** The user's dot in the simulated society (solo mode). */
 export function userAgentSeed(): AgentSeed | null {
   const s = sessionRef.value;
-  if (!s) return null;
-  const max = Math.max(0.0001, ...THEME_KEYS.map((k) => s.profile.interest[k]));
-  return {
-    interest: THEME_KEYS.map((k) => Math.min(1, 0.05 + 0.95 * (s.profile.interest[k] / max))),
-    tolerance: s.profile.tolerance,
-    opinion: s.profile.lean * 0.6,
-  };
+  return s ? profileToAgent(s.profile) : null;
 }

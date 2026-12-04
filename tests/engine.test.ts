@@ -159,3 +159,16 @@ describe('society: 3 algorithms x 30 days stay in the expected ranges', () => {
     expect(r.opinionByDay).toHaveLength(31);
   });
 });
+
+describe('profile to agent', () => {
+  it('does not stretch a near-empty profile to full interest', async () => {
+    const { profileToAgent } = await import('../src/core/engine/profileAgent');
+    const { createProfile } = await import('../src/core/engine/feedAlgorithm');
+    const p = createProfile();
+    p.interest.humor = 0.01; // one faint signal, everything else 0
+    const a = profileToAgent(p);
+    expect(Math.max(...a.interest)).toBeLessThan(0.1);
+    p.interest.politics = 2; // several likes on politics
+    expect(profileToAgent(p).interest[9]).toBeGreaterThan(0.85);
+  });
+});

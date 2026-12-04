@@ -6,6 +6,8 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:5173/';
 const browser = await chromium.launch();
 const errors = [];
 const overflows = [];
+const leaks = [];
+let revealed = false;
 async function checkFit(page, label) {
   await page.waitForTimeout(450);
   const r = await page.evaluate(() => {
@@ -43,6 +45,12 @@ for (let i = 0; i < 4; i++) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
   const page = await ctx.newPage();
   track(page, 'phone' + i);
+  // Until the reveal, no API response a phone receives may name its feed.
+  page.on('response', async (r) => {
+    if (!r.url().includes('/api/') || r.url().includes('/events') || revealed) return;
+    const body = await r.text().catch(() => '');
+    if (/engagement|remedies|"mode"/.test(body)) leaks.push(`phone${i} ${r.url().replace(/.*\/api/, '/api')}`);
+  });
   await page.goto(BASE + '#/join/' + code);
   await page.waitForSelector('[data-testid=join-count]');
   phones.push(page);
@@ -71,6 +79,7 @@ await phones[0].screenshot({ path: 'shots/group-3-phone-wait.png', fullPage: tru
 await host.waitForFunction(() => document.querySelector('[data-testid=done-count]')?.textContent?.trim() === '4');
 await checkFit(host, 'host swiping');
 await host.screenshot({ path: 'shots/group-4-host-swiping.png' });
+revealed = true;
 await host.click('[data-testid=reveal]');
 await host.waitForSelector('[data-testid=reveal-banner]', { timeout: 60000 });
 await host.waitForTimeout(300);
@@ -90,6 +99,8 @@ await checkFit(phones[1], 'phone reveal');
 await phones[1].screenshot({ path: 'shots/group-6-phone-reveal.png', fullPage: true });
 console.log('banner:', banner);
 console.log('errors:', errors.length ? errors : 'none');
+console.log('feed leaks before reveal:', leaks.length ? leaks : 'none');
+if (leaks.length) process.exitCode = 1;
 console.log('overflows:', overflows.length ? '\n  ' + overflows.join('\n  ') : 'none');
 if (overflows.length) process.exitCode = 1;
 await browser.close();

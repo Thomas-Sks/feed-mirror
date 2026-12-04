@@ -1,7 +1,11 @@
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { networkInterfaces } from 'node:os';
-import { RoomStore, type AgentSeedDto, type SummaryDto } from './rooms';
+import { getConnInfo } from '@hono/node-server/conninfo';
+import type { Context } from 'hono';
+import { RoomStore } from './rooms';
+import { serverCatalog } from './catalog';
+import type { Reaction } from '../src/core/domain/types';
 import { feedCheck, feedCheckStatus } from './feedCheck';
 
 export const store = new RoomStore();
@@ -17,35 +21,19 @@ function limited(key: string, max: number, windowMs = 60_000): boolean {
   if (hits.size > 5000) for (const [k, v] of hits) if (now - v[v.length - 1] > windowMs) hits.delete(k);
   return list.length > max;
 }
-const ipOf = (c: { req: { header: (n: string) => string | undefined } }): string => c.req.header('x-forwarded-for')?.split(',')[0].trim() ?? 'local';
+// Client address for rate limits. Behind the Lightsail load balancer (TRUST_PROXY=1) the real client is the
+// LAST X-Forwarded-For entry, the one the balancer appends: earlier entries can be forged by the client.
+function ipOf(c: Context): string {
+  if (process.env.TRUST_PROXY === '1') {
+    const xff = c.req.header('x-forwarded-for');
+    if (xff) return xff.split(',').pop()!.trim();
+  }
+  try { return getConnInfo(c).remote.address ?? 'local'; } catch { return 'local'; }
+}
 
 const num = (v: unknown, lo: number, hi: number): number | null =>
   typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null;
 
-// Untrusted request bodies: read fields from a plain record, validate every value.
-type Body = Record<string, unknown> | null | undefined;
-
-function parseSeed(b: Body): AgentSeedDto | null {
-  if (!b || !Array.isArray(b.interest) || b.interest.length !== 17) return null;
-  const interest = (b.interest as unknown[]).map((x: unknown) => num(x, 0, 1));
-  const tolerance = num(b.tolerance, 1, 4);
-  const opinion = num(b.opinion, -1, 1);
-  if (interest.some((x: number | null) => x === null) || tolerance === null || opinion === null) return null;
-  return { interest: interest as number[], tolerance, opinion };
-}
-function parseSummary(b: Body): SummaryDto | null {
-  if (!b) return null;
-  const f = (k: string, lo: number, hi: number): number | null => num(b[k], lo, hi);
-  const out = {
-    intensityStart: f('intensityStart', 1, 4), intensityEnd: f('intensityEnd', 1, 4),
-    topShareFirst10: f('topShareFirst10', 0, 1), topShareLast10: f('topShareLast10', 0, 1),
-    leanEnd: f('leanEnd', -1, 1), stancePosts: f('stancePosts', 0, 40),
-    alignedStart: f('alignedStart', 0, 1), alignedEnd: f('alignedEnd', 0, 1),
-  };
-  if (Object.values(out).some((v) => v === null)) return null;
-  const lock = b.lockInPost === null ? null : f('lockInPost', 1, 40);
-  return { ...(out as Omit<SummaryDto, 'lockInPost'>), lockInPost: lock };
-}
 
 app.get('/api/info', (c) => {
   const ips: string[] = [];
@@ -75,8 +63,8 @@ app.post('/api/rooms/:code/join', (c) => {
   if (!room) return c.json({ error: 'not_found' }, 404);
   const p = store.join(room);
   if (!p) return c.json({ error: 'closed_or_full' }, 409);
-  // The assigned feed is sent to the participant's device but never shown as a label.
-  return c.json({ participantId: p.id, mode: p.mode, hideMood: room.hideMood });
+    // The feed this participant got is NOT sent: the server runs it (see /feed) and reveals it at the debrief.
+  return c.json({ participantId: p.id, hideMood: room.hideMood });
 });
 
 const hostOnly = (code: string, token: string | undefined) => {
@@ -98,14 +86,23 @@ app.post('/api/rooms/:code/reveal', (c) => {
   return c.json(store.state(room));
 });
 
-app.post('/api/rooms/:code/submit', async (c) => {
+const REACTIONS: readonly Reaction[] = ['like', 'notForMe', 'share', 'next'];
+app.post('/api/rooms/:code/feed', async (c) => {
   const room = store.get(c.req.param('code'));
   if (!room) return c.json({ error: 'not_found' }, 404);
-  const b = await c.req.json().catch(() => null);
-  const seed = parseSeed(b?.seed);
-  const summary = parseSummary(b?.summary);
-  if (!seed || !summary || typeof b?.participantId !== 'string') return c.json({ error: 'bad_request' }, 400);
-  return store.submit(room, b.participantId, seed, summary) ? c.json({ ok: true }) : c.json({ error: 'rejected' }, 409);
+  const b = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
+  const id = b?.participantId;
+  if (typeof id !== 'string' || id.length > 64) return c.json({ error: 'bad_request' }, 400);
+  if (limited('feed:' + id, 120)) return c.json({ error: 'rate_limited' }, 429);
+  let reaction: Reaction | undefined;
+  let dwell: number | undefined;
+  if (b?.reaction !== undefined) {
+    if (!REACTIONS.includes(b.reaction as Reaction)) return c.json({ error: 'bad_request' }, 400);
+    reaction = b.reaction as Reaction;
+    dwell = num(b.dwellMs, 0, 20000) ?? 0;
+  }
+  const step = store.feed(room, id, serverCatalog(), reaction, dwell);
+  return step ? c.json(step) : c.json({ error: 'not_found_or_not_started' }, 409);
 });
 
 app.get('/api/rooms/:code/results', (c) => {

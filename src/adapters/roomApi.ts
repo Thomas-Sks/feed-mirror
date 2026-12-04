@@ -21,10 +21,9 @@ async function call<T>(path: string, init: RequestInit = {}, hostToken?: string)
 export const roomApi = {
   info: () => call<{ ips: string[]; port: number }>('/api/info'),
   create: (hideMood: boolean) => call<{ code: string; hostToken: string }>('/api/rooms', { method: 'POST', body: JSON.stringify({ hideMood }) }),
-  join: (code: string) => call<{ participantId: string; mode: 'engagement' | 'remedies'; hideMood: boolean }>(`/api/rooms/${code}/join`, { method: 'POST' }),
+  join: (code: string) => call<{ participantId: string; hideMood: boolean }>(`/api/rooms/${code}/join`, { method: 'POST' }),
   start: (code: string, token: string) => call<RoomState>(`/api/rooms/${code}/start`, { method: 'POST' }, token),
   reveal: (code: string, token: string) => call<RoomState>(`/api/rooms/${code}/reveal`, { method: 'POST' }, token),
-  submit: (code: string, body: unknown) => call<{ ok: boolean }>(`/api/rooms/${code}/submit`, { method: 'POST', body: JSON.stringify(body) }),
   results: (code: string, token: string) => call<{ status: string; participants: ResultRow[] }>(`/api/rooms/${code}/results`, {}, token),
   me: (code: string, id: string) => call<{ revealed: boolean; mode?: 'engagement' | 'remedies' }>(`/api/rooms/${code}/me/${id}`),
 };

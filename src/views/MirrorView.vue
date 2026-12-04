@@ -14,7 +14,14 @@ if (!sessionRef.value || sessionRef.value.history.length === 0) window.location.
 const m = computed(() => (sessionRef.value ? buildMirror(sessionRef.value.history) : null));
 const top = computed(() => (m.value ? m.value.learned.slice(0, 6) : []));
 // The mirror must not invent a story: these flags drive which sentence each slide may say.
-const remedies = computed(() => sessionRef.value?.mode === 'remedies');
+// Which feed produced this mirror. In group mode it stays unknown until the host reveals it,
+// so no sentence may give it away before the debrief.
+const feedKind = computed<'engagement' | 'remedies' | 'unknown'>(() => {
+  const s = sessionRef.value;
+  if (s && 'mode' in s) return s.mode;
+  return myMode.value ?? 'unknown';
+});
+const remedies = computed(() => feedKind.value === 'remedies');
 const learnedNothing = computed(() => !top.value.length || top.value[0].score < 0.05); // every reaction was a skip or "next"
 const narrowed = computed(() => !learnedNothing.value && m.value !== null && Math.min(...m.value.diversityCurve.slice(8)) < 0.65);
 const pct = (x: number): string => `${Math.round(x * 100)}%`;
@@ -132,7 +139,8 @@ onBeforeUnmount(() => stopWatch?.());
           </div>
           <p class="how"><b>How to read it.</b> The line is the average intensity of the last 8 posts you were shown. The first 8 posts are deliberately gentle and varied.
             <template v-if="remedies">After that, this feed caps intensity at 2 (warm) and keeps mixing themes.</template>
-            <template v-else>After that, the feed serves one notch above what you tolerate, even when you give it nothing: escalation is its default.</template></p>
+            <template v-else-if="feedKind === 'engagement'">After that, the feed serves one notch above what you tolerate, even when you give it nothing: escalation is its default.</template>
+            <template v-else>After that, the feed picks each post from your reactions. Which rule it used is revealed at the end.</template></p>
         </template>
 
         <!-- 3 -->
