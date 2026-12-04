@@ -1,0 +1,280 @@
+{
+  "fps": 30,
+  "targetS": 120,
+  "facecam": { "reserve": true },
+  "captions": "script",
+  "sound": { "transitions": true, "clicks": true, "volume": 0.35 },
+  "notes": [
+    "Scene durationS = script beat seconds + the incoming transition overlap, so the placed total is 3600 frames (120 s) as npm run check counts it (138 overlap frames).",
+    "Product scenes: capture is planned but pending (status field). Until public/capture/*.events.json exist, src/storyboard.ts uses durationS; switch to capture(...) then re-run npm run check and adjust rate so the length stays the same.",
+    "Callout / spotlight atS are capture seconds written as '<mark> + <offset s>' (estimated from spec FOOTAGE waits). Resolve with captureTime(data, mark) + offset once the events file exists. Targets and rects are normalized over the 1440x810 recording (phone: 390x844).",
+    "Takes: solo = public/capture/solo.mp4 (+ solo.events.json); host = public/capture/host.mp4; phone = public/capture/phone.mp4."
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "act": "hook",
+      "durationS": 9,
+      "capture": null,
+      "goal": "The viewer feels the black box: everyone scrolls a feed nobody can read.",
+      "headline": "Nobody knows the real algorithm.",
+      "say": "Nobody knows TikTok's real algorithm. What's public, what leaked and Europe's case against it are enough for a mirror.",
+      "concept": "kinetic-type",
+      "heroMove": "An endless column of invented post cards scrolls up at 140 px/s, slows to a stop at 4 s (expo-out, 30 frames) and a coral question mark lands on an empty 'algorithm' box.",
+      "layers": { "back": "paper backdrop + grain", "mid": "scrolling post-card column (level 1-2 invented posts, product card style)", "front": "headline (accent: 'real algorithm') + three source chips" },
+      "explainer": null,
+      "callouts": [],
+      "spotlights": [],
+      "chips": ["open-sourced ranker, 2023", "WSJ investigation, 2021", "EU Digital Services Act, 2026"],
+      "transition": null,
+      "sfx": [],
+      "continuity": "The empty algorithm box becomes the first graft patch's slot in the chimera.",
+      "components": ["Backdrop", "Reveal", "Chip", "useEnter", "useExit", "soft-blur-in"]
+    },
+    {
+      "id": "chimera",
+      "act": "reveal",
+      "durationS": 13.467,
+      "capture": null,
+      "goal": "The viewer understands the model is six disciplines stitched together.",
+      "headline": "Six grafts. One model.",
+      "say": "We stitched six grafts into one model: neuroscience, two sociology models, a recommender, a psychology experiment and European law.",
+      "concept": "illustration",
+      "heroMove": "Six patches land one every 54 frames (from frame 30), each sewn on by a seam; the sixth lands with the hero overshoot and the patchwork contracts (heavy spring, frame 330) into one rounded mirror shape.",
+      "layers": { "back": "paper backdrop", "mid": "irregular patchwork of six white patches (radius 28), never a grid", "front": "headline (accent: 'One model') + seams" },
+      "explainer": null,
+      "patches": [
+        "Neuroscience: reward prediction error (Schultz, 1997)",
+        "Sociology: Schelling segregation (1971)",
+        "Opinion dynamics: bounded confidence (Deffuant et al., 2000)",
+        "Computer science: adaptive recommender",
+        "Experimental psychology: dwell time and a fake share button",
+        "Regulation: Digital Services Act"
+      ],
+      "callouts": [],
+      "spotlights": [],
+      "transition": { "name": "mask-wipe", "why": "tone change, from the black box to the build" },
+      "sfx": [
+        { "atS": 1.67, "kind": "switch", "volume": 0.63 },
+        { "atS": 3.47, "kind": "switch", "volume": 0.63 },
+        { "atS": 5.27, "kind": "switch", "volume": 0.63 },
+        { "atS": 7.07, "kind": "switch", "volume": 0.63 },
+        { "atS": 8.87, "kind": "switch", "volume": 0.63 },
+        { "atS": 10.67, "kind": "switch", "volume": 0.63 }
+      ],
+      "continuity": "The contracted mirror shape is where the lightning strikes and the home screen appears.",
+      "components": ["Backdrop", "Reveal", "useEnter", "useSpring", "Stitches"]
+    },
+    {
+      "id": "reveal",
+      "act": "reveal",
+      "durationS": 5.733,
+      "capture": { "take": "solo", "from": "home", "to": "swipe", "rate": 1, "status": "pending" },
+      "goal": "The creature comes alive as the real product.",
+      "headline": "Feed Mirror",
+      "say": "It's alive: Feed Mirror. Forty posts, thirty days.",
+      "concept": "product-full",
+      "heroMove": "Lightning on the cut, then the live home screen appears inside the mirror shape and expands to the full product frame (dramatic curve, 24 frames); the Start click zooms in at the end.",
+      "layers": { "back": "paper backdrop", "mid": "product frame (home screen)", "front": "wordmark 132 px rising from a mask, then docking top-left; seams around the frame for 20 frames" },
+      "explainer": {
+        "title": "Feed Mirror",
+        "points": ["40 posts to see your feed", "30 days to see what it does"],
+        "visual": "The wordmark rises from a mask above the frame and slides to the chrome; the patchwork seams outline the frame for 20 frames then fade."
+      },
+      "callouts": [],
+      "spotlights": [],
+      "transition": { "name": "light-leak", "why": "the single lightning reveal (only light-leak of the video)" },
+      "sfx": [],
+      "continuity": "The zoom on the Start button carries straight into the swipe screen.",
+      "components": ["ProductShot", "Reveal", "useEnter", "Stitches", "light-leak"]
+    },
+    {
+      "id": "swipe",
+      "act": "feature",
+      "durationS": 15.467,
+      "capture": { "take": "solo", "segments": [{ "from": "swipe", "to": "swipe-fast", "rate": 1 }, { "from": "post-20", "to": "post-20 + 16", "rate": 2 }], "status": "pending" },
+      "goal": "The viewer sees the feed reads likes, skips and dwell time.",
+      "headline": "It learns from how long you stay.",
+      "say": "Scroll forty invented posts. The feed picks each one from what you like, what you skip and how long you stay. A post that pays off raises what it expects next.",
+      "concept": "product-split",
+      "heroMove": "Zoom 2.0x on the like click of post 2 while the 'In the model' meter in the panel ticks up on the same frame.",
+      "layers": { "back": "paper backdrop", "mid": "product frame left, 62%", "front": "explainer panel right, tied to the frame by a short seam" },
+      "explainer": {
+        "title": "How the feed reads you",
+        "points": ["What you like and skip", "How long you stay (capped at 20 s)", "Share is a fake button"],
+        "visual": "Mini 'expected vs. got' meter titled 'In the model: surprise raises interest', drawn outside the product frame, ticking up on each like click from the events log."
+      },
+      "callouts": [
+        { "atS": "swipe + 3.8", "text": "Each like updates it", "target": { "x": 0.44, "y": 0.86 } },
+        { "atS": "swipe + 6.0", "text": "A fake button", "target": { "x": 0.58, "y": 0.86 } }
+      ],
+      "spotlights": [
+        { "atS": "swipe + 0.3", "durationS": 1.5, "rect": { "x": 0.4, "y": 0.06, "w": 0.2, "h": 0.07 } }
+      ],
+      "transition": { "name": "zoom-through", "why": "dive through the Start on your own button" },
+      "sfx": [],
+      "continuity": "The last post hands over to the mirror deck in the same flow.",
+      "components": ["Split", "ProductShot", "Bullets", "Reveal", "BarCompare", "Stitches"]
+    },
+    {
+      "id": "mirror",
+      "act": "feature",
+      "durationS": 15.533,
+      "capture": { "take": "solo", "from": "mirror-learned", "to": "mirror-end", "rate": 1, "status": "pending" },
+      "goal": "The viewer sees the feed's verdict on them: liked, lock-in, tunnel, side.",
+      "headline": null,
+      "say": "Then the mirror. What it decided you like. The post where it stopped being neutral. The one idea it narrowed you to, and the side it fed.",
+      "concept": "product-full",
+      "heroMove": "Zoom 1.6x onto the lock-in curve's dashed 'no longer neutral' marker.",
+      "layers": { "back": "paper backdrop", "mid": "product frame full (mirror deck)", "front": "coral callouts + 8-segment progress ribbon under the frame" },
+      "explainer": {
+        "title": "The mirror",
+        "points": ["What it understood", "Where it stopped being neutral", "The tunnel", "The side it fed"],
+        "visual": "Thin ribbon of 8 segments under the frame mirroring the deck progress; the visited segment lights grass as each slide passes."
+      },
+      "callouts": [
+        { "atS": "mirror-lockin + 1.2", "text": "No longer neutral here", "target": { "x": 0.32, "y": 0.42 } },
+        { "atS": "mirror-tunnel + 0.8", "text": "One idea left", "target": { "x": 0.5, "y": 0.5 } }
+      ],
+      "spotlights": [
+        { "atS": "mirror-sides + 0.6", "durationS": 2, "rect": { "x": 0.15, "y": 0.45, "w": 0.7, "h": 0.2 } }
+      ],
+      "values": "Lock-in post number, tunnel %, sides % come from the capture run only; never typed.",
+      "transition": { "name": "push", "why": "next step of the same flow" },
+      "sfx": [],
+      "continuity": "Finish ('Simulate 30 days') opens on the towns; the iris opens from the yellow 'you' dot.",
+      "components": ["ProductShot", "Timeline", "useEnter"]
+    },
+    {
+      "id": "sim",
+      "act": "feature",
+      "durationS": 15.6,
+      "capture": { "take": "solo", "from": "sim-ready", "to": "to-report", "rate": 1.5, "status": "pending" },
+      "goal": "The viewer sees the same town diverge under three feeds over 30 days.",
+      "headline": "You, and 700 people, for a month",
+      "say": "Now you're the yellow dot among seven hundred people, for thirty days. Same people, same start. Only the feed changes: infinite, with remedies, or chronological.",
+      "concept": "product-split",
+      "heroMove": "The infinite-feed town's dots climb to the top band as the day counter runs to 30.",
+      "layers": { "back": "paper backdrop", "mid": "product frame right, 62%", "front": "explainer panel left (clear of the facecam zone), seam to the frame" },
+      "explainer": {
+        "title": "One town, three feeds",
+        "points": ["Infinite: up to 60 posts a day", "Remedies: intensity capped, themes mixed, the other side shown, breaks", "Chronological: latest first"],
+        "visual": "Three rows with a colored chip each, landing staggered; the row matching the town on screen gets an ink underline."
+      },
+      "callouts": [
+        { "atS": "sim-ready + 1.0", "text": "you", "target": { "x": 0.28, "y": 0.55 } },
+        { "atS": "sim-ready + 10.0", "text": "Climbing to the top", "target": { "x": 0.27, "y": 0.25 } }
+      ],
+      "spotlights": [
+        { "atS": "sim-ready + 1.0", "durationS": 2, "rect": { "x": 0.24, "y": 0.5, "w": 0.08, "h": 0.1 } }
+      ],
+      "transition": { "name": "iris", "why": "opens from the yellow 'you' point" },
+      "sfx": [],
+      "continuity": "The to-report click punches into the grades.",
+      "components": ["Split", "ProductShot", "Bullets", "Chip", "Stitches"]
+    },
+    {
+      "id": "report",
+      "act": "climax",
+      "durationS": 14.4,
+      "capture": { "take": "solo", "segments": [{ "from": "report-grades", "to": "report-caveat", "rate": 1 }, { "from": "report-addictive", "to": "report-profiling", "rate": 1 }], "status": "pending" },
+      "goal": "The viewer sees a graded, sourced verdict per feed.",
+      "headline": null,
+      "say": "The report grades each feed from A to F, with ranges over twelve random runs, and every real-life claim comes with its source.",
+      "concept": "product-full",
+      "heroMove": "Zoom 1.6x on the three grade cards; the F lands with the hero overshoot and the only report ding.",
+      "layers": { "back": "paper backdrop", "mid": "product frame full (report deck)", "front": "counter overlay re-stating the infinite-feed median and range from the frame; seam grade card -> source card" },
+      "explainer": {
+        "title": "Graded, with ranges",
+        "points": ["Grade per feed, A to F", "Median over 12 random runs", "Every claim sourced"],
+        "visual": "Counter re-states the hardliners median and range read from the capture frame; then one seam joins the grade card to the 'Addictive design' source card (European Commission)."
+      },
+      "callouts": [
+        { "atS": "report-extremes + 1.0", "text": "Median over 12 runs", "target": { "x": 0.5, "y": 0.45 } },
+        { "atS": "report-addictive + 0.8", "text": "Source: European Commission", "target": { "x": 0.5, "y": 0.72 } }
+      ],
+      "spotlights": [
+        { "atS": "report-grades + 0.5", "durationS": 2, "rect": { "x": 0.1, "y": 0.3, "w": 0.8, "h": 0.4 } }
+      ],
+      "values": "Grade letters, scores, median and range only as captured; counter values copied from the run's report.",
+      "transition": { "name": "push-cut", "why": "punch on the beat into the grades (climax)" },
+      "sfx": [{ "atS": 1.6, "kind": "ding" }],
+      "continuity": "From the solo verdict to the room: whip to the host screen.",
+      "components": ["ProductShot", "Counter", "Stitches", "rolling-number"]
+    },
+    {
+      "id": "group",
+      "act": "feature",
+      "durationS": 15.4,
+      "capture": { "take": "host+phone", "segments": [{ "take": "host", "from": "host-lobby", "to": "host-start", "rate": 1 }, { "take": "phone", "from": "phone-join", "to": "phone-swipe", "rate": 1 }, { "take": "host", "from": "host-swiping", "to": "host-reveal", "rate": 2 }, { "take": "host", "from": "host-reveal", "to": "host-city", "rate": 1 }, { "take": "phone", "from": "phone-reveal", "to": "phone-reveal + 3", "rate": 1 }], "status": "pending" },
+      "goal": "The viewer sees a room run a blind A/B test on itself.",
+      "headline": null,
+      "say": "In a class or workshop, the host projects a QR code. Half the room gets the engagement feed, half the remedies, and nobody knows. The debrief compares the two real halves.",
+      "concept": "product-split",
+      "heroMove": "The portrait phone slides in beside the host screen as the join count ticks 1 -> 6.",
+      "layers": { "back": "paper backdrop", "mid": "host browser frame 62% + phone frame 24% overlapping its right edge by 40 px", "front": "3 short chips under the phone, seam phone -> host frame" },
+      "explainer": {
+        "title": "One room, two feeds",
+        "points": ["Scan the QR to join", "Half engagement, half remedies", "Debrief: the two real halves"],
+        "visual": "Three chips stagger in under the phone, each lit as its moment plays (lobby, reveal banner, intensity bars)."
+      },
+      "callouts": [
+        { "atS": "host-lobby + 0.5", "text": "Scan to join", "target": { "x": 0.3, "y": 0.5 } },
+        { "atS": "host-reveal + 1.0", "text": "Nobody was told", "target": { "x": 0.5, "y": 0.3 } }
+      ],
+      "spotlights": [
+        { "atS": "host-intensity + 0.6", "durationS": 2, "rect": { "x": 0.15, "y": 0.35, "w": 0.7, "h": 0.4 } }
+      ],
+      "values": "Room counts, feed split and intensities as captured; lobby shows localhost:5173 only.",
+      "transition": { "name": "whip-pan", "why": "sibling mode, energy change" },
+      "sfx": [],
+      "continuity": "Flip from what the room saw to what the model does not claim.",
+      "components": ["Split", "ProductShot", "DemoSlot (portrait frame style only)", "Chip", "Stitches"]
+    },
+    {
+      "id": "limits",
+      "act": "proof",
+      "durationS": 11.6,
+      "capture": { "take": "solo", "from": "report-caveat", "to": "report-addictive", "rate": 1, "status": "pending (caveat is held 5 s in the take; scene needs ~11.6 s)" },
+      "goal": "The viewer trusts the tool because it states its own limits.",
+      "headline": null,
+      "say": "It models mechanisms: no prediction, no copy of a real algorithm. In 2023 studies, a chronological feed didn't measurably change attitudes.",
+      "concept": "spotlight",
+      "heroMove": "The spotlight lands on the caveat headline (rest dims to 35%, target 1.08), then moves to the Meta 2023 lede.",
+      "layers": { "back": "paper backdrop", "mid": "product frame (caveat slide)", "front": "two ink underlines under the key phrases" },
+      "explainer": {
+        "title": "What the model does not say",
+        "points": ["Compares mechanisms, not people", "Chronological feed: no measurable change in 3 months (2023)"],
+        "visual": "Spotlight on the slide's own headline for >= 2 s, then on the lede; an ink underline draws under each phrase (18 frames, expo-out)."
+      },
+      "callouts": [],
+      "spotlights": [
+        { "atS": "report-caveat + 0.5", "durationS": 3.5, "rect": { "x": 0.1, "y": 0.14, "w": 0.8, "h": 0.2 } },
+        { "atS": "report-caveat + 4.2", "durationS": 3.5, "rect": { "x": 0.1, "y": 0.44, "w": 0.8, "h": 0.22 } }
+      ],
+      "transition": { "name": "flip", "why": "flip side: what the model does not say" },
+      "sfx": [],
+      "continuity": "Fade to the paper canvas where the mirror shape returns.",
+      "components": ["ProductShot", "Marker"]
+    },
+    {
+      "id": "close",
+      "act": "cta",
+      "durationS": 8.4,
+      "capture": null,
+      "goal": "The viewer remembers the name and the two promises.",
+      "headline": "Feed Mirror",
+      "say": "Feed Mirror. Forty posts to see your feed. Thirty days to see what it does.",
+      "concept": "cta",
+      "heroMove": "The wordmark lands with the hero overshoot over the small stitched mirror shape; the last seam closes underneath.",
+      "layers": { "back": "paper backdrop", "mid": "small stitched mirror shape", "front": "wordmark 132 px, the one line, grass pill 'Try it: feed-mirror.example'" },
+      "explainer": null,
+      "callouts": [],
+      "spotlights": [],
+      "transition": { "name": "fade", "why": "two calm scenes" },
+      "sfx": [{ "atS": 0.8, "kind": "ding" }],
+      "continuity": "End: the seam closes.",
+      "components": ["Backdrop", "Reveal", "Cta", "Stitches", "useEnter"]
+    }
+  ]
+}

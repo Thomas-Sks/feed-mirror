@@ -1,49 +1,52 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import StoryDeck from '../components/StoryDeck.vue';
-import MetricCompare from '../components/MetricCompare.vue';
-import HelpBlock from '../components/HelpBlock.vue';
 import { CITY_LABEL, ensureSimulation, simState, SEEDS } from '../store/simulation';
 import { sessionRef } from '../store/session';
 import { REAL_WORLD_CARDS } from '../content/realWorldCards';
 import type { FeedAlgo } from '../core/domain/types';
-import type { EnsembleResult, Range } from '../core/engine/metrics';
+import type { EnsembleResult } from '../core/engine/metrics';
 
 if (!sessionRef.value || sessionRef.value.history.length === 0) window.location.hash = '#/';
 onMounted(ensureSimulation);
 
+// Six slides: verdict, polarisation, escalation and time, the tunnel, your dot, real life + limits.
 const ALGOS: FeedAlgo[] = ['infinite', 'remedies', 'chronological'];
-const COLOR: Record<FeedAlgo, string> = { infinite: 'var(--color-coral-pop)', remedies: 'var(--color-fresh-grass)', chronological: 'var(--color-sky-pop)' };
-const cards = REAL_WORLD_CARDS;
-const steps = ['grades', 'extremes', 'tolerance', 'screen', 'tunnel', 'echo', 'gap', 'you', 'caveat', ...cards.map((c) => 'card-' + c.id), 'end'];
+const steps = ['grades', 'polarisation', 'escalation', 'tunnel', 'you', 'reallife'];
 const index = ref(0);
+const CARD_IDS = ['escalation', 'bubble', 'addictive', 'mental-health'];
+const cards = REAL_WORLD_CARDS.filter((c) => CARD_IDS.includes(c.id));
 
 const e = computed(() => simState.cities ? (Object.fromEntries(ALGOS.map((a) => [a, simState.cities![a].ensemble])) as Record<FeedAlgo, EnsembleResult>) : null);
-const pct = (x: number): string => `${Math.round(x * 100)}%`;
-const f1 = (x: number): string => x.toFixed(1);
-const f2 = (x: number): string => x.toFixed(2);
-const int = (x: number): string => String(Math.round(x));
-type Key = 'extremeShare' | 'meanTolerance' | 'postsPerDay' | 'deepTunnelShare' | 'echoShareLastWeek' | 'campGap';
-function rows(key: Key, fmt: (v: number) => string) {
-  return ALGOS.map((a) => {
-    const r: Range = e.value![a][key];
-    return { label: CITY_LABEL[a], value: r.median, text: fmt(r.median), range: r.min === r.max ? undefined : `${fmt(r.min)} to ${fmt(r.max)}`, color: COLOR[a] };
-  });
-}
-const times = (a: number, b: number): string => (b > 0 ? `${(a / b).toFixed(0)} times` : 'far');
-// Plain-language helpers
 const LEVEL_WORD = ['', 'gentle', 'warm', 'heated', 'intense'];
 const word = (v: number): string => LEVEL_WORD[Math.max(1, Math.min(4, Math.round(v)))];
 const per100 = (x: number): number => Math.round(x * 100);
-const oneIn = (x: number): string => (x < 0.02 ? 'almost nobody' : x > 0.45 ? 'about half of people' : `about 1 person in ${Math.round(1 / x)}`);
+const times = (a: number, b: number): string => (b > 0 ? `${Math.round(a / b)}×` : 'far more');
+const oneIn = (x: number): string => (x < 0.02 ? 'almost nobody' : x > 0.45 ? 'about half of people' : `1 person in ${Math.round(1 / x)}`);
 const startTolerance = computed(() => {
-  const d = simState.cities?.infinite.display;
-  if (!d) return 2;
-  const t = d.toleranceByDay[0];
+  const t = simState.cities?.infinite.display.toleranceByDay[0];
+  if (!t) return 2;
   let s = 0;
   for (let i = 0; i < t.length; i++) s += t[i];
   return s / t.length;
 });
+
+/** Why each feed got its grade, in plain words: the strongest effects first. */
+function reasons(a: FeedAlgo): string[] {
+  const r = e.value![a];
+  const out: string[] = [];
+  out.push(r.extremeShare.median > 0.2
+    ? `Polarises: ${per100(r.extremeShare.median)} in 100 people become hardliners`
+    : `Keeps opinions moderate: ${per100(r.extremeShare.median)} in 100 hardliners`);
+  out.push(r.meanTolerance.median > 3
+    ? `Escalates: ${word(r.meanTolerance.median)} posts start to feel normal`
+    : `No escalation: people stay used to ${word(r.meanTolerance.median)} posts`);
+  out.push(r.postsPerDay.median > 30
+    ? `Hooks: ${Math.round(r.postsPerDay.median)} posts a day`
+    : `Lets people stop: about ${Math.round(r.postsPerDay.median)} posts a day`);
+  return out;
+}
+const bad = (a: FeedAlgo): boolean => ['D', 'E', 'F'].includes(e.value![a].grade);
 
 function userPath(a: FeedAlgo) {
   const d = simState.cities?.[a].display;
@@ -51,7 +54,10 @@ function userPath(a: FeedAlgo) {
   const u = d.firstInjected;
   return { op0: d.opinionByDay[0][u], op1: d.opinionByDay[30][u], t0: d.toleranceByDay[0][u], t1: d.toleranceByDay[30][u] };
 }
-const card = (step: string) => cards.find((c) => 'card-' + c.id === step)!;
+const shift = (p: { op0: number; op1: number }): string => {
+  const d = Math.abs(p.op1) - Math.abs(p.op0);
+  return d > 0.15 ? 'much more convinced' : d > 0.05 ? 'a bit more convinced' : 'about the same';
+};
 </script>
 
 <template>
@@ -60,105 +66,81 @@ const card = (step: string) => cards.find((c) => 'card-' + c.id === step)!;
 
     <StoryDeck v-else title="Results, day 30" v-model="index" :steps="steps" finish-label="Start again" finish-href="#/">
       <template #default="{ step }">
+        <!-- 1. Verdict -->
         <template v-if="step === 'grades'">
-          <div class="eyebrow">Overall</div>
-          <h2>Same people, same start. Only the feed changed.</h2>
-          <p class="lede">Each grade combines four things: how segregated friendships became, how many people ended up extreme, how intense their feed got and how much time they spent scrolling.</p>
+          <div class="eyebrow">The verdict</div>
+          <h2>Same 700 people, same start. Only the feed changed.</h2>
           <div class="grades visual">
             <div v-for="a in ALGOS" :key="a" :data-testid="'grade-' + a">
               <div class="small">{{ CITY_LABEL[a] }}</div>
               <div class="grade" :class="'g-' + e[a].grade">{{ e[a].grade }}</div>
-              <div class="tiny muted">score {{ Math.round(e[a].score.median) }} / 100</div>
+              <ul class="reasons">
+                <li v-for="r in reasons(a)" :key="r" :class="{ neg: bad(a) }">{{ r }}</li>
+              </ul>
             </div>
           </div>
-          <p class="how"><b>Medians over {{ SEEDS.length }} random runs.</b> They compare mechanisms; they are not predictions. Next: the details, one number at a time.</p>
+          <p class="how grade-how"><b>How the grade works.</b> A is healthy, F is harmful. It combines four things: how many people become hardliners, how intense the posts they get used to, how long they scroll, and how many friendships across camps survive. Medians over {{ SEEDS.length }} random runs.</p>
         </template>
 
-        <template v-else-if="step === 'extremes'">
+        <!-- 2. Polarisation -->
+        <template v-else-if="step === 'polarisation'">
           <div class="eyebrow">Polarisation</div>
-          <h2>After a month on the infinite feed, {{ per100(e.infinite.extremeShare.median) }} people out of 100 had become hardliners.</h2>
-          <p class="lede">With the feed with remedies, {{ per100(e.remedies.extremeShare.median) }} out of 100. Same people, same mostly moderate opinions on day 1: only the feed changed.</p>
-          <div class="visual"><MetricCompare :rows="rows('extremeShare', pct)" :max="1" /></div>
-          <p class="how"><b>Hardliner:</b> someone firmly at one end of the map, in camp A or camp B. People drift towards the posts they engage with, and away from aggressive posts from the other side.</p>
+          <h2>The infinite feed pulls the town apart.</h2>
+          <div class="facts visual">
+            <div><span class="fig num">{{ per100(e.infinite.extremeShare.median) }}</span><p>people in 100 became <b>hardliners</b> on the infinite feed. With remedies: <b>{{ per100(e.remedies.extremeShare.median) }}</b>.</p></div>
+            <div><span class="fig num">{{ per100(e.infinite.echoShareLastWeek.median) }}</span><p>opinions in 100 that people met <b>already agreed with them</b>. With remedies: <b>{{ per100(e.remedies.echoShareLastWeek.median) }}</b>.</p></div>
+            <div><span class="fig num">{{ times(e.infinite.campGap.median, e.remedies.campGap.median) }}</span><p><b>further apart</b>: the distance between the two camps, compared with remedies.</p></div>
+          </div>
+          <p class="how"><b>Why.</b> People drift towards the posts they engage with and push back against aggressive posts from the other side. The infinite feed serves mostly their own side, so nothing pulls them back.</p>
         </template>
 
-        <template v-else-if="step === 'tolerance'">
-          <div class="eyebrow">Escalation</div>
+        <!-- 3. Escalation and time -->
+        <template v-else-if="step === 'escalation'">
+          <div class="eyebrow">Escalation and time</div>
           <h2>Posts that shocked people on day 1 felt normal by day 30.</h2>
-          <p class="lede">On day 1 people were used to <b>{{ word(startTolerance) }}</b> posts. After a month of the infinite feed, to <b>{{ word(e.infinite.meanTolerance.median) }}</b> ones: angry, us against them. With remedies: <b>{{ word(e.remedies.meanTolerance.median) }}</b>.</p>
-          <div class="visual"><MetricCompare :rows="rows('meanTolerance', f1)" :max="4" /></div>
-          <p class="how"><b>The scale.</b> 1 gentle (a recipe), 2 warm (a strong opinion), 3 heated (blame, outrage), 4 intense (ultimatums, fear). It eases a little every night.</p>
+          <div class="facts visual">
+            <div><span class="fig num fig-word">{{ word(startTolerance) }} → {{ word(e.infinite.meanTolerance.median) }}</span><p>what people got used to on the infinite feed. With remedies they stayed on <b>{{ word(e.remedies.meanTolerance.median) }}</b> posts.</p></div>
+            <div><span class="fig num">{{ Math.round(e.infinite.postsPerDay.median) }}</span><p>posts a day on the infinite feed, against <b>{{ Math.round(e.remedies.postsPerDay.median) }}</b> with remedies: <b>{{ times(e.infinite.postsPerDay.median, e.remedies.postsPerDay.median) }}</b> the time.</p></div>
+          </div>
+          <p class="how"><b>The scale.</b> Gentle: a recipe. Warm: a strong opinion. Heated: blame, outrage. Intense: ultimatums, fear, us against them.</p>
         </template>
 
-        <template v-else-if="step === 'screen'">
-          <div class="eyebrow">Time</div>
-          <h2>The infinite feed kept people scrolling {{ times(e.infinite.postsPerDay.median, e.remedies.postsPerDay.median) }} longer.</h2>
-          <p class="lede" style="margin-bottom: 6px">{{ int(e.infinite.postsPerDay.median) }} posts a day instead of {{ int(e.remedies.postsPerDay.median) }}.</p>
-          <p class="lede">The infinite feed keeps serving as long as something hooks. The feed with remedies suggests a break, and the chronological feed simply runs out of new posts.</p>
-          <div class="visual"><MetricCompare :rows="rows('postsPerDay', int)" :max="60" /></div>
-          <p class="how"><b>How it is measured.</b> Posts seen per person per day, averaged over the month. The cap of 60 is a model choice.</p>
-        </template>
-
+        <!-- 4. Tunnel -->
         <template v-else-if="step === 'tunnel'">
           <div class="eyebrow">The tunnel</div>
           <h2>On the infinite feed, {{ oneIn(e.infinite.deepTunnelShare.median) }} ended up seeing mostly one topic.</h2>
-          <p class="lede">Their last week was dominated by a single theme: the one that hooked them first. With remedies or a chronological feed: {{ oneIn(e.remedies.deepTunnelShare.median) }}.</p>
-          <div class="visual"><MetricCompare :rows="rows('deepTunnelShare', pct)" :max="1" /></div>
-          <p class="how"><b>How it works.</b> Every post that pays off raises the expectation for that theme (reward prediction error, a model from neuroscience), so the feed shows more of it.</p>
+          <p class="lede">Their last week was dominated by the theme that hooked them first. With remedies or a chronological feed: {{ oneIn(e.remedies.deepTunnelShare.median) }}.</p>
+          <p class="how"><b>Why.</b> Every post that pays off raises the expectation for that topic (a model from neuroscience called reward prediction error), so the feed shows more of it, and the loop tightens.</p>
         </template>
 
-        <template v-else-if="step === 'echo'">
-          <div class="eyebrow">The echo</div>
-          <h2>On the infinite feed, {{ per100(e.infinite.echoShareLastWeek.median) }} out of 100 opinions people met already agreed with them.</h2>
-          <p class="lede">The other side almost disappears from view. With remedies it is {{ per100(e.remedies.echoShareLastWeek.median) }} out of 100: the feed shows the other camp on purpose.</p>
-          <div class="visual"><MetricCompare :rows="rows('echoShareLastWeek', pct)" :max="1" /></div>
-          <p class="how"><b>How it is measured.</b> Over the last 7 days, share of side-taking posts that matched the reader's own camp. 50% would be a perfectly balanced feed.</p>
-        </template>
-
-        <template v-else-if="step === 'gap'">
-          <div class="eyebrow">The gap</div>
-          <h2>On the infinite feed, the two camps drifted {{ times(e.infinite.campGap.median, e.remedies.campGap.median) }} further apart.</h2>
-          <p class="lede">With remedies, the average person of each camp still stands fairly close. On the infinite feed they end up at opposite ends.</p>
-          <div class="visual"><MetricCompare :rows="rows('campGap', f2)" :max="2" /></div>
-          <p class="how"><b>Friendships.</b> People also cut ties with friends who are too far on the other side. In this model, that happens about as much with every feed: the feed changes opinions more than friendships.</p>
-        </template>
-
+        <!-- 5. You -->
         <template v-else-if="step === 'you'">
           <div class="eyebrow">Your dot</div>
           <h2>The same you, three different months.</h2>
-          <p class="lede">Your profile from the 40 posts, dropped into each town. Watch how far your opinion and your tolerance move.</p>
           <div class="visual">
             <template v-for="a in ALGOS" :key="a">
-              <div v-if="userPath(a)" class="bar-row" style="grid-template-columns: 170px 1fr 1fr">
+              <div v-if="userPath(a)" class="bar-row you-row">
                 <span>{{ CITY_LABEL[a] }}</span>
-                <span class="num">opinion <b>{{ f2(userPath(a)!.op0) }} → {{ f2(userPath(a)!.op1) }}</b></span>
-                <span class="num">tolerance <b>{{ f1(userPath(a)!.t0) }} → {{ f1(userPath(a)!.t1) }}</b></span>
+                <span>{{ shift(userPath(a)!) }}</span>
+                <span class="muted">used to {{ word(userPath(a)!.t1) }} posts</span>
               </div>
             </template>
           </div>
-          <p class="how"><b>How to read it.</b> Opinion goes from -1 (camp B) to +1 (camp A). Moving away from 0 means becoming more convinced.</p>
+          <p class="how">Your profile from the 40 posts, dropped into each town. "Convinced" means moving further towards one camp.</p>
         </template>
 
-        <template v-else-if="step === 'caveat'">
-          <div class="eyebrow">Read this before you quote a number</div>
-          <h2>A model compares mechanisms. It does not predict people.</h2>
-          <p class="lede">Here the chronological feed does much better than the infinite feed. In real life, Facebook and Instagram users moved to a chronological feed for 3 months showed no measurable change in political attitudes.</p>
-          <p>Both are true. Real people have friends, news and moods no model holds. The model shows which way each mechanism pushes.</p>
-          <p class="how">It does not say a chronological feed reduces polarisation, nor that any feed causes depression.</p>
-        </template>
-
-        <template v-else-if="step.startsWith('card-')">
-          <div class="eyebrow">In real life · {{ card(step).title }}</div>
-          <h2 style="font-size: clamp(22px, 3.2vw, 28px)">{{ card(step).claim }}</h2>
-          <p class="caveat" style="margin-top: 12px">{{ card(step).caveat }}</p>
-          <p class="how"><b>Source.</b> <a :href="card(step).url" target="_blank" rel="noopener">{{ card(step).source }}</a></p>
-        </template>
-
-        <template v-else-if="step === 'end'">
-          <div class="eyebrow">Thank you</div>
-          <h2>You have seen what a feed can do in 40 posts and in 30 days.</h2>
-          <p class="lede">Every number came from a model you can inspect, and every study from a public source. None of it is a diagnosis.</p>
-          <HelpBlock />
+        <!-- 6. Real life and limits -->
+        <template v-else-if="step === 'reallife'">
+          <div class="eyebrow">In real life</div>
+          <h2>What studies and regulators found.</h2>
+          <div class="rl-grid">
+            <div v-for="c in cards" :key="c.id" class="rl">
+              <b>{{ c.title }}</b>
+              <p>{{ c.short }}</p>
+              <p class="rl-cav">{{ c.shortCaveat }} <a :href="c.url" target="_blank" rel="noopener">Source</a></p>
+            </div>
+          </div>
+          <p class="how"><b>This model compares mechanisms; it does not predict people.</b> Real studies of a chronological feed found no change in political attitudes after 3 months. No feed is shown here to cause depression. Need to talk? findahelpline.com · 988 (US) · 116 123 (UK) · 3114 (France).</p>
         </template>
       </template>
     </StoryDeck>

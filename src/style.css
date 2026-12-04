@@ -407,3 +407,43 @@ a.choice { border-bottom: 0; }
   .slide .visual { padding: 10px 14px; }
   .slide .how { padding-top: 8px; }
 }
+/* city cards: centered text */
+.city-head { justify-content: center; flex-wrap: wrap; text-align: center; }
+.voice { text-align: center; }
+.voice span { display: block; margin: 0 0 2px; }
+.city-stats div { text-align: center; }
+/* results: verdict reasons, fact rows, real-life grid */
+.reasons { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; line-height: 1.35; }
+.reasons li { padding: 4px 0 4px 20px; position: relative; }
+.reasons li::before { content: '✓'; position: absolute; left: 0; font-weight: 500; }
+.reasons li.neg::before { content: '✕'; }
+.slide .grades .grade { margin: 4px 0 0; }
+.facts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 16px; }
+.slide .visual.facts { flex: 0 0 auto; display: grid; }
+.facts > div { display: flex; flex-direction: column; gap: 6px; }
+.facts p { margin: 0; font-size: 15px; color: var(--color-graphite); }
+.facts .fig { font-size: clamp(44px, min(7vw, 9vh), 88px); color: var(--color-coral-pop); }
+.facts .fig-word { font-size: clamp(28px, min(3.6vw, 5.5vh), 48px); letter-spacing: -0.04em; line-height: 1.05; }
+.you-row { grid-template-columns: 1.2fr 1fr 1fr; }
+.rl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1 1 auto; min-height: 0; margin-bottom: 10px; }
+.rl { background: var(--color-cream-paper); border-radius: 24px; padding: 14px 18px; font-size: 14px; }
+.rl b { font-weight: 500; font-size: 16px; }
+.rl p { margin: 4px 0 0; color: var(--color-graphite); line-height: 1.4; }
+.rl .rl-cav { color: var(--color-stone-gray); font-size: 13px; }
+@media (max-width: 760px) {
+  .facts { grid-auto-flow: row; gap: 10px; }
+  .facts > div { flex-direction: row; align-items: center; gap: 12px; }
+  .facts .fig { font-size: 40px; min-width: 78px; }
+  .facts .fig-word { font-size: 20px; min-width: 120px; }
+  .rl-grid { grid-template-columns: 1fr; gap: 6px; }
+  .rl { padding: 8px 14px; } .rl p { font-size: 13px; } .rl .rl-cav { display: none; }
+  .slide .visual.grades { grid-template-columns: 1fr; gap: 6px; }
+  .slide .grades > div { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 10px 14px; }
+  .slide .grades .small { grid-column: 2; }
+  .slide .grades .grade { grid-row: 1 / span 2; font-size: 44px; }
+  .slide .grades .reasons { grid-column: 2; margin: 0; font-size: 12px; }
+  .reasons li { padding: 1px 0 1px 16px; }
+  .you-row { grid-template-columns: 1fr; gap: 0; padding: 6px 0; }
+}
+@media (max-width: 760px) { .grade-how { font-size: 12px; } .slide .grades > div { padding: 8px 12px; } .slide .grades .reasons li:nth-child(n+3) { display: none; } }
+@media (max-width: 760px) { .grade-how { display: none; } }
