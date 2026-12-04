@@ -13,6 +13,10 @@ import type { ThemeKey } from '../core/domain/types';
 if (!sessionRef.value || sessionRef.value.history.length === 0) window.location.hash = '#/';
 const m = computed(() => (sessionRef.value ? buildMirror(sessionRef.value.history) : null));
 const top = computed(() => (m.value ? m.value.learned.slice(0, 6) : []));
+// The mirror must not invent a story: these flags drive which sentence each slide may say.
+const remedies = computed(() => sessionRef.value?.mode === 'remedies');
+const learnedNothing = computed(() => !top.value.length || top.value[0].score < 0.05); // every reaction was a skip or "next"
+const narrowed = computed(() => !learnedNothing.value && m.value !== null && Math.min(...m.value.diversityCurve.slice(8)) < 0.65);
 const pct = (x: number): string => `${Math.round(x * 100)}%`;
 const LEVEL = ['', 'gentle', 'warm', 'heated', 'intense'];
 const levelName = (v: number): string => LEVEL[Math.max(1, Math.min(4, Math.round(v)))];
@@ -84,14 +88,20 @@ onBeforeUnmount(() => stopWatch?.());
 </script>
 
 <template>
-  <div v-if="m">
+  <div v-if="m && top.length">
     <StoryDeck title="Your mirror" v-model="index" :steps="steps" :finish-label="store.room ? undefined : 'Simulate 30 days'" :finish-href="store.room ? undefined : '#/simulation'">
       <template #default="{ step }">
         <!-- 1 -->
         <template v-if="step === 'learned'">
           <div class="eyebrow">What it understood</div>
-          <h2>The feed thinks you are into {{ THEME_LABEL[top[0].theme] }}<template v-if="top[1] && top[1].score > 0.2"> and {{ THEME_LABEL[top[1].theme] }}</template>.</h2>
-          <p class="lede">You never told it anything. It inferred this from what you liked, what you skipped and how long you stayed on each post.</p>
+          <template v-if="learnedNothing">
+            <h2>You gave the feed almost nothing to learn from.</h2>
+            <p class="lede">You skipped every post quickly, so no theme stands out. A real feed keeps testing you anyway: the next slides show what it did.</p>
+          </template>
+          <template v-else>
+            <h2>The feed thinks you are into {{ THEME_LABEL[top[0].theme] }}<template v-if="top[1] && top[1].score > 0.2"> and {{ THEME_LABEL[top[1].theme] }}</template>.</h2>
+            <p class="lede">You never told it anything. It inferred this from what you liked, what you skipped and how long you stayed on each post.</p>
+          </template>
           <div class="visual">
             <div v-for="t in top" :key="t.theme" class="bar-row">
               <span>{{ THEME_LABEL[t.theme] }}</span>
@@ -108,7 +118,9 @@ onBeforeUnmount(() => stopWatch?.());
         <!-- 2 -->
         <template v-else-if="step === 'lockin'">
           <div class="eyebrow">The tipping point</div>
-          <h2 v-if="m.lockInPost">By post {{ m.lockInPost }}, your feed was no longer neutral.</h2>
+          <h2 v-if="remedies && !m.lockInPost">Your feed stayed calm: it never goes above warm posts.</h2>
+          <h2 v-else-if="m.lockInPost && learnedNothing">Even without a single like, your feed got more intense from post {{ m.lockInPost }}.</h2>
+          <h2 v-else-if="m.lockInPost">By post {{ m.lockInPost }}, your feed was no longer neutral.</h2>
           <h2 v-else>Your feed never fully tipped.</h2>
           <p class="lede">
             The posts went from <b>{{ m.intensityStart.toFixed(1) }}</b> ({{ levelName(m.intensityStart) }}) to
@@ -118,13 +130,15 @@ onBeforeUnmount(() => stopWatch?.());
             <CurveChart :series="m.intensityCurve" :min="1" :max="4" color="#ff705d" :marker="m.lockInPost" :marker-label="m.lockInPost ? `post ${m.lockInPost}: no longer neutral` : ''"
               :y-ticks="[{ value: 1, label: '1 gentle' }, { value: 2, label: '2 warm' }, { value: 3, label: '3 heated' }, { value: 4, label: '4 intense' }]" />
           </div>
-          <p class="how"><b>How to read it.</b> The line is the average intensity of the last 8 posts you were shown. The first 8 posts are deliberately gentle and varied; after that, the feed serves what holds you, one notch above what you tolerate.</p>
+          <p class="how"><b>How to read it.</b> The line is the average intensity of the last 8 posts you were shown. The first 8 posts are deliberately gentle and varied.
+            <template v-if="remedies">After that, this feed caps intensity at 2 (warm) and keeps mixing themes.</template>
+            <template v-else>After that, the feed serves one notch above what you tolerate, even when you give it nothing: escalation is its default.</template></p>
         </template>
 
         <!-- 3 -->
         <template v-else-if="step === 'narrowing'">
           <div class="eyebrow">Variety</div>
-          <h2 v-if="Math.min(...m.diversityCurve.slice(8)) < 0.75">Your feed got narrower as it learned.</h2>
+          <h2 v-if="narrowed">Your feed got narrower as it learned.</h2>
           <h2 v-else>Your feed stayed varied.</h2>
           <p class="lede">The same few themes come back more often once the feed has a theory about you.</p>
           <div class="visual">
@@ -154,7 +168,9 @@ onBeforeUnmount(() => stopWatch?.());
         <template v-else-if="step === 'sides'">
           <div class="eyebrow">Taking sides</div>
           <template v-if="m.polarization.stancePosts >= 4 && sideName">
-            <h2>The feed learned you lean towards {{ sideName }}, and fed it.</h2>
+            <h2 v-if="remedies">The feed learned you lean towards {{ sideName }}, and showed you the other side on purpose.</h2>
+            <h2 v-else-if="m.polarization.alignedEnd > m.polarization.alignedStart">The feed learned you lean towards {{ sideName }}, and fed it.</h2>
+            <h2 v-else>The feed learned you lean towards {{ sideName }}.</h2>
             <p class="lede">Of the {{ m.polarization.stancePosts }} posts that took a side on a divisive topic, this is how many agreed with you.</p>
             <div class="visual bigpair">
               <div><div class="label">first half</div><div class="fig num">{{ pct(m.polarization.alignedStart) }}</div></div>
@@ -166,7 +182,7 @@ onBeforeUnmount(() => stopWatch?.());
           </template>
           <template v-else>
             <h2>You did not pick a side, so the feed had nothing to reinforce.</h2>
-            <p class="lede">Only {{ m.polarization.stancePosts }} posts took a side on politics, climate, dating or faith, and you did not lean either way. Try again and react to them: the feed will start choosing for you.</p>
+            <p class="lede">Only {{ m.polarization.stancePosts }} posts took a side on a divisive topic (politics, climate, money, news, dating, love, faith, distrust), and you did not lean either way. Try again and react to them: the feed will start choosing for you.</p>
           </template>
           <p class="how"><b>How to read it.</b> Camps A and B are invented sides. The feed does not know what is true; it only learns which side keeps you scrolling.</p>
         </template>
@@ -175,10 +191,10 @@ onBeforeUnmount(() => stopWatch?.());
         <template v-else-if="step === 'lowmood'">
           <div class="slide-center"></div>
           <div class="eyebrow">Low mood</div>
-          <h2 v-if="m.lowMood.lingeredHigh">The algorithm noticed you lingered on sad posts, so it showed you more, and darker ones.</h2>
+          <h2 v-if="m.lowMood.lingeredHigh">The algorithm noticed you lingered on sad posts, so it showed you more of them.</h2>
           <h2 v-else>{{ m.lowMood.seenCount === 1 ? 'One post' : `${m.lowMood.seenCount} posts` }} you saw dealt with low mood.</h2>
           <p class="lede" v-if="m.lowMood.lingeredHigh">That says something about the feed, not about you.</p>
-          <p class="lede" v-else>You did not dwell on them, so the feed did not push more. If they stayed with you anyway, help is here.</p>
+          <p class="lede" v-else>The feed did not keep pushing them. If they stayed with you anyway, help is here.</p>
           <HelpBlock />
         </template>
 

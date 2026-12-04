@@ -42,8 +42,8 @@ function reasons(a: FeedAlgo): string[] {
     ? `Escalates: ${word(r.meanTolerance.median)} posts start to feel normal`
     : `No escalation: people stay used to ${word(r.meanTolerance.median)} posts`);
   out.push(r.postsPerDay.median > 30
-    ? `Hooks: ${Math.round(r.postsPerDay.median)} posts a day`
-    : `Lets people stop: about ${Math.round(r.postsPerDay.median)} posts a day`);
+    ? `Hooks: people scroll to the ${Math.round(r.postsPerDay.median)}-post daily cap`
+    : `Stops at ${Math.round(r.postsPerDay.median)} posts a day`);
   return out;
 }
 const bad = (a: FeedAlgo): boolean => ['D', 'E', 'F'].includes(e.value![a].grade);
@@ -79,7 +79,7 @@ const shift = (p: { op0: number; op1: number }): string => {
               </ul>
             </div>
           </div>
-          <p class="how grade-how"><b>How the grade works.</b> A is healthy, F is harmful. It combines four things: how many people become hardliners, how intense the posts they get used to, how long they scroll, and how many friendships across camps survive. Medians over {{ SEEDS.length }} random runs.</p>
+          <p class="how grade-how"><b>How the grade works.</b> A is healthy, F is harmful. It combines four things: how many people become hardliners, how intense the posts they get used to, how long they scroll, and how segregated friendships become. Medians over {{ SEEDS.length }} random runs.</p>
         </template>
 
         <!-- 2. Polarisation -->
@@ -91,7 +91,7 @@ const shift = (p: { op0: number; op1: number }): string => {
             <div><span class="fig num">{{ per100(e.infinite.echoShareLastWeek.median) }}</span><p>opinions in 100 that people met <b>already agreed with them</b>. With remedies: <b>{{ per100(e.remedies.echoShareLastWeek.median) }}</b>.</p></div>
             <div><span class="fig num">{{ times(e.infinite.campGap.median, e.remedies.campGap.median) }}</span><p><b>further apart</b>: the distance between the two camps, compared with remedies.</p></div>
           </div>
-          <p class="how"><b>Why.</b> People drift towards the posts they engage with and push back against aggressive posts from the other side. The infinite feed serves mostly their own side, so nothing pulls them back.</p>
+          <p class="how"><b>Why.</b> People drift towards the posts they engage with and push back against aggressive posts from the other side. The infinite feed is set to serve their own side 85% of the time (remedies: 70%), so nothing pulls them back. The hardliners and the gap are what the town does with that.</p>
         </template>
 
         <!-- 3. Escalation and time -->
@@ -102,7 +102,7 @@ const shift = (p: { op0: number; op1: number }): string => {
             <div><span class="fig num fig-word">{{ word(startTolerance) }} → {{ word(e.infinite.meanTolerance.median) }}</span><p>what people got used to on the infinite feed. With remedies they stayed on <b>{{ word(e.remedies.meanTolerance.median) }}</b> posts.</p></div>
             <div><span class="fig num">{{ Math.round(e.infinite.postsPerDay.median) }}</span><p>posts a day on the infinite feed, against <b>{{ Math.round(e.remedies.postsPerDay.median) }}</b> with remedies: <b>{{ times(e.infinite.postsPerDay.median, e.remedies.postsPerDay.median) }}</b> the time.</p></div>
           </div>
-          <p class="how"><b>The scale.</b> Gentle: a recipe. Warm: a strong opinion. Heated: blame, outrage. Intense: ultimatums, fear, us against them.</p>
+          <p class="how"><b>The scale.</b> Gentle: a recipe. Warm: a strong opinion. Heated: blame, outrage. Intense: ultimatums, fear, us against them. Posts a day are the model's caps: 60 for the infinite feed, a break after 15 for the others.</p>
         </template>
 
         <!-- 4. Tunnel -->
@@ -110,7 +110,7 @@ const shift = (p: { op0: number; op1: number }): string => {
           <div class="slide-center"></div>
           <div class="eyebrow">The tunnel</div>
           <h2>On the infinite feed, {{ oneIn(e.infinite.deepTunnelShare.median) }} ended up seeing mostly one topic.</h2>
-          <p class="lede">Their last week was dominated by the theme that hooked them first. With remedies or a chronological feed: {{ oneIn(e.remedies.deepTunnelShare.median) }}.</p>
+          <p class="lede">For them, one theme filled more than 40% of their last week. With remedies: {{ oneIn(e.remedies.deepTunnelShare.median) }}. Chronological: {{ oneIn(e.chronological.deepTunnelShare.median) }}.</p>
           <p class="how"><b>Why.</b> Every post that pays off raises the expectation for that topic (a model from neuroscience called reward prediction error), so the feed shows more of it, and the loop tightens.</p>
         </template>
 

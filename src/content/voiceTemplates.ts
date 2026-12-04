@@ -1,4 +1,4 @@
-// Default inner voice for the white dot (no LLM). Picked by what happened to the user on a given day.
+// Default inner voice for the user's (yellow) dot (no LLM). Picked by what happened to the user on a given day.
 export type VoiceKind = 'calm' | 'curious' | 'hooked' | 'escalating' | 'angry' | 'cut' | 'pause' | 'drift';
 
 export const VOICES: Record<VoiceKind, string[]> = {

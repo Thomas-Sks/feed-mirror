@@ -50,7 +50,6 @@ The commands live in `scripts/hooks/` so they can also be run by hand (`echo '{"
 ## Repository layout
 - `src/`, `server/`, `scripts/`, `tests/`: the app (below).
 - `deploy/`, `scripts/deploy.sh`, `Dockerfile`: production on AWS Lightsail.
-- `video/`: the submission video (Remotion), with its plan in `video/plan/`. Captured `.mp4` files are not versioned.
 - `BRIEF-v2-changes.md`: decisions, sources checked, and the current status.
 
 ## Architecture (hexagonal)
@@ -83,7 +82,16 @@ All posts are original, written by hand, about invented people and places. No re
 Reaction weights (share +3, like +1, skip -0.5, not for me -5, dwell bonus) are argued choices, not real platform weights. Public anchors: X's open-sourced ranker (April 2023: like 0.5, reply 13.5, negative feedback -74, report -369); Instagram calls sends per reach "one of the most important signals" (2024); the WSJ (2021) found dwell time was the main signal on bot accounts.
 
 ## Catalog
-308 live posts (17 themes, about 63% at levels 3-4), written by hand in batches and reviewed in the Catalog view (`#/catalog`: filter, star, thumbs down, copy feedback). Target: about 1,500.
+308 live posts (17 themes, about 65% at levels 3-4), written by hand in batches and reviewed in the Catalog view (`#/catalog`: filter, star, thumbs down, copy feedback). Target: about 1,500.
+
+## Model choices to know
+Where the model simplifies, on purpose:
+- Posts per day are caps, not emergent behaviour: 60 for the infinite feed (people always reach it), 15 for the other two. The spec's "pause at 20" for remedies became 15 to match the 15-posts-a-day target.
+- The share of side-taking posts from one's own camp is set by each feed's rule (infinite 85%, remedies 70%); only the chronological value emerges from friends. Hardliners and the camp gap are emergent.
+- The engagement feed always aims one notch above the user's tolerance, even with no signal: the mirror says so instead of pretending it learned something.
+- Friendship segregation (Coleman index) is in the grade but differs little between feeds.
+- The low-mood exposure metric (share of level 3-4 mood posts, time until it dominates a sensitive agent's feed; "sensitive" = initial mood interest of at least 0.7) is computed and tested but not shown in the results.
+- In group mode, the debrief towns are 700 simulated agents plus the participants, so the day-30 grades mostly reflect the feed, not the room. The comparison of the two real halves comes from their own 40 posts.
 
 ## Limits
 Results compare mechanisms under the model's assumptions. They are not predictions, not a copy of any real algorithm and not a diagnosis. Real studies of a chronological feed (Meta, 2023) found no measurable change in attitudes after 3 months. Friendship segregation differs little between feeds in this model.

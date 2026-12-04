@@ -103,7 +103,7 @@ Format per card: what can be said ("exposure", "association"), the caveat, the s
 Done:
 - Engine in `src/core` (hexagonal: pure domain, adapters in `src/adapters` and `server`), 3 algorithms calibrated, Web Worker simulation, 12-seed ranges.
 - Catalog: 308 live posts (about 63% levels 3-4), including the 10 mood 3-4 posts approved by the user.
-- Solo flow: home, swipe, mirror (8 slides incl. tunnel and polarisation), 30-day towns with autoplay and an explanation of camps and feeds, results (6 slides, reasons per grade, plain-language numbers).
+- Solo flow: home, swipe, mirror (7 slides, plus a low-mood slide when such a post was seen; tunnel and polarisation included), 30-day towns with autoplay and an explanation of camps and feeds, results (6 slides, reasons per grade, plain-language numbers).
 - Group mode: Hono server, rooms, SSE, QR code, balanced hidden assignment, debrief comparing the two real halves.
 - Optional screenshot check (off without a key).
 - Deployed on AWS Lightsail (eu-north-1, small, one container): https://feed-mirror.46z6seq4w433a.eu-north-1.cs.amazonlightsail.com/
@@ -114,5 +114,6 @@ Not done from this brief:
 - D5: in solo mode, the results do not yet say when the mood theme was turned off.
 - H: mirror replay slider over the 40 posts, shareable local image. (The 2-minute debrief exists as the group debrief deck.)
 - More posts (target about 1,500), KuaiRand calibration (needs the dataset download), 3-minute pitch, load test of a 60-person room on real phones.
-Other folder: `video/` holds the submission video project (Remotion), with its own plan in `video/plan/`. Its capture predates the 6-slide results and the tunnel headline fix.
+The submission video project lives outside this repo, in `~/Documents/30-hackathons/videos/feed-mirror/`. Its capture predates the 6-slide results and the tunnel headline fix.
+Deviations from §4.3 of the original brief: remedies pause at 15 posts (not 20); posts per day are caps; low-mood timing metric computed but not displayed; help resources shown on the mirror's low-mood slide and at the end, not as soon as a mood 3+ post is seen. See README "Model choices to know".
 Known model limits: friendship segregation differs little between feeds (0.3 to 0.4); chronological extremes 3% versus the 6% target.

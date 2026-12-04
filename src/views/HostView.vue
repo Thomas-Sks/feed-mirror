@@ -20,6 +20,7 @@ const qr = ref('');
 const rows = ref<ResultRow[]>([]);
 const cities = ref<Partial<Record<FeedAlgo, CityData>> | null>(null);
 const simulating = ref(false);
+const simError = ref(false);
 let stop: (() => void) | null = null;
 
 const joinUrl = computed(() => (room.value ? `${base.value.replace(/\/$/, '')}/#/join/${room.value.code}` : ''));
@@ -47,6 +48,7 @@ async function reveal(): Promise<void> {
   const seeds = (m: ResultRow['mode']) => rows.value.filter((r) => r.mode === m).map((r) => ({ interest: [...r.seed.interest], tolerance: r.seed.tolerance, opinion: r.seed.opinion }));
   const worker = new SimWorker();
   worker.onmessage = (e: MessageEvent<Record<string, CityData>>) => { cities.value = e.data; simulating.value = false; worker.terminate(); };
+  worker.onerror = () => { simulating.value = false; simError.value = true; worker.terminate(); };
   worker.postMessage({ seeds: Array.from({ length: 12 }, (_, i) => 101 + i * 7), groups: { infinite: seeds('engagement'), remedies: seeds('remedies') } });
 }
 onBeforeUnmount(() => { stop?.(); cancelAnimationFrame(raf); window.removeEventListener('resize', render); });
@@ -163,7 +165,8 @@ function toggle(): void {
 
     <!-- Debrief -->
     <template v-else-if="state && state.status === 'results'">
-      <div v-if="simulating || !cities" class="loading"><div class="spin"></div>Simulating your room over 30 days</div>
+      <div v-if="simError" class="note" role="alert">The simulation could not run in this browser. The comparison of the two halves is still valid: refresh to try again.</div>
+      <div v-else-if="simulating || !cities" class="loading"><div class="spin"></div>Simulating your room over 30 days</div>
       <StoryDeck v-else title="Debrief" v-model="index" :steps="steps">
         <template #default="{ step }">
           <template v-if="step === 'reveal'">
@@ -183,7 +186,7 @@ function toggle(): void {
           <template v-else-if="step === 'tunnel'">
             <div class="eyebrow">The tunnel in this room</div>
             <h2>By the end, {{ Math.round(eng.tunnel * 10) }} of the engagement half's last 10 posts were about the same topic.</h2>
-            <p class="lede">For the remedies half: {{ Math.round(rem.tunnel * 10) }} out of 10. The engagement feed digs into whatever hooked you first.</p>
+            <p class="lede">For the remedies half: {{ Math.round(rem.tunnel * 10) }} out of 10. The engagement feed keeps serving the topic you react to.</p>
             <div class="visual"><MetricCompare :rows="halves((h) => h.tunnel, pct)" :max="1" /></div>
             <p class="how">Small groups are noisy: with a handful of people, a gap between the halves can come from who happened to be where. Read it as an illustration.</p>
           </template>

@@ -29,7 +29,7 @@ export function startSession(mode: 'engagement' | 'remedies' = 'engagement'): vo
   store.tick++;
 }
 
-/** Turns the swipe profile into the white dot that enters the simulated society. */
+/** Turns the swipe profile into the user's dot that enters the simulated society. */
 export function userAgentSeed(): AgentSeed | null {
   const s = sessionRef.value;
   if (!s) return null;

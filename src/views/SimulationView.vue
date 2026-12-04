@@ -90,7 +90,7 @@ function statsFor(algo: FeedAlgo): { extremes: number; tol: string; posts: numbe
     <div v-if="explain" class="explain-backdrop" @click.self="explain = false"><div class="explain" role="dialog" aria-label="About the simulation">
       <div>
         <b>Camps A and B</b>
-        <p>Every divisive post in the app (politics, climate, dating, faith, money, news) takes one of two invented sides, like the Lantern bloc and the Granite bloc. Camp B is the far left of the map, camp A the far right. They are not real parties: the model only asks how far apart people end up, not who is right.</p>
+        <p>Every divisive post in the app (politics, climate, money, news, dating, love, faith, distrust) takes one of two invented sides, like the Lantern bloc and the Granite bloc. Camp B is the far left of the map, camp A the far right. They are not real parties: the model only asks how far apart people end up, not who is right.</p>
       </div>
       <div>
         <b>Why these three feeds</b>

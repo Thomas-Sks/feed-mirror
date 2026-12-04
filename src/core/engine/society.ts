@@ -10,6 +10,8 @@ export const N_DAYS = 30;
 export const N_FRIENDS = 8;
 /** Minimum |opinion| to count as belonging to a camp (Schelling and Coleman). */
 export const CAMP_MIN = 0.3;
+/** An agent is "sensitive" (for the low-mood exposure metric) when its initial mood interest is at least this. */
+export const SENSITIVE_MOOD_INTEREST = 0.7;
 export const MOOD_INDEX = THEME_KEYS.indexOf('mood');
 
 export interface AgentSeed {
@@ -145,7 +147,7 @@ export function runSimulation(config: SimConfig): SimResult {
     if (!s && rng() < 0.15) interest[a * T + MOOD_INDEX] = 0.7 + 0.3 * rng();
     opinion0[a] = opinion[a] = s ? s.opinion : clamp(rng.normal(0, 0.3), -1, 1);
     tol0[a] = tol[a] = s ? s.tolerance : clamp(rng.normal(2.0, 0.45), 1, 3.5);
-    sensitive[a] = interest[a * T + MOOD_INDEX] >= 0.7 ? 1 : 0;
+    sensitive[a] = interest[a * T + MOOD_INDEX] >= SENSITIVE_MOOD_INTEREST ? 1 : 0;
   };
   for (let a = 0; a < base; a++) seedAgent(a, null);
   for (let i = 0; i < injected.length; i++) seedAgent(base + i, injected[i]);

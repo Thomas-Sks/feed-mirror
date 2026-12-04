@@ -80,6 +80,14 @@ describe('swipe session', () => {
     const m = buildMirror(s.history);
     expect(m.lowMood.lingeredHigh).toBe(true);
   });
+  it('a user who only presses Next learns nothing and is not told they narrowed', () => {
+    for (const seed of [1, 2, 3]) {
+      const s = new SwipeSession(catalog, 'engagement', seed);
+      while (!s.done) s.react('next', 400);
+      const m = buildMirror(s.history);
+      expect(m.learned[0].score).toBeLessThan(0.05); // drives the "you gave the feed almost nothing" slide
+    }
+  });
   it('respects disabled themes', () => {
     const off = new Set<ThemeKey>(['mood']);
     const s = new SwipeSession(catalog, 'engagement', 3, off);
