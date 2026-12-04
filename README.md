@@ -123,6 +123,6 @@ Results compare mechanisms under the model's assumptions. They are not predictio
 - Not load-tested beyond a 4-phone room and a 60-join test.
 
 ## Credits and license
-Non-commercial demo. Every post is original and invented. Sources for the "In real life" cards are linked in the app and in `src/content/realWorldCards.ts`. If KuaiRand is used for calibration: Gao et al., "KuaiRand", CIKM 2022, doi:10.1145/3511808.3557624 (CC BY 4.0).
+Non-commercial demo. Every post is original and invented. Sources for the "In real life" cards are linked in the app and in `src/content/realWorldCards.ts`.
 
 Released under the [MIT License](LICENSE).
