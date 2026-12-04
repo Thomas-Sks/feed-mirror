@@ -9,12 +9,14 @@
     "test": "vitest run",
     "calibrate": "tsx scripts/calibrate.ts",
     "validate:posts": "tsx scripts/validate-posts.ts",
-    "start": "tsx server/index.ts"
+    "start": "node dist-server/index.mjs",
+    "build:server": "esbuild server/index.ts --bundle --platform=node --target=node22 --format=esm --packages=external --outfile=dist-server/index.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/qrcode": "^1.5.6",
     "@vitejs/plugin-vue": "^6.1.1",
+    "esbuild": "^0.28.2",
     "playwright": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
