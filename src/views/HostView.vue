@@ -23,7 +23,7 @@ const simulating = ref(false);
 let stop: (() => void) | null = null;
 
 const joinUrl = computed(() => (room.value ? `${base.value.replace(/\/$/, '')}/#/join/${room.value.code}` : ''));
-watch(joinUrl, async (u) => { qr.value = u ? await QRCode.toDataURL(u, { margin: 1, width: 420, color: { dark: '#16161a', light: '#ffffff' } }) : ''; });
+watch(joinUrl, async (u) => { qr.value = u ? await QRCode.toDataURL(u, { margin: 2, width: 420, color: { dark: '#000000', light: '#ffffff' } }) : ''; });
 
 async function create(): Promise<void> {
   if (isLocal) {
@@ -69,8 +69,8 @@ function half(mode: ResultRow['mode']) {
 const eng = computed(() => half('engagement'));
 const rem = computed(() => half('remedies'));
 const halves = (f: (h: ReturnType<typeof half>) => number, fmt: (v: number) => string) => [
-  { label: 'Engagement feed', value: f(eng.value), text: fmt(f(eng.value)), color: 'var(--bad)' },
-  { label: 'With remedies', value: f(rem.value), text: fmt(f(rem.value)), color: 'var(--ink)' },
+  { label: 'Engagement feed', value: f(eng.value), text: fmt(f(eng.value)), color: 'var(--color-ember)' },
+  { label: 'With remedies', value: f(rem.value), text: fmt(f(rem.value)), color: 'var(--color-voltage-violet)' },
 ];
 
 // Debrief deck
@@ -113,9 +113,9 @@ function toggle(): void {
         <p class="lede">Project this screen. Everyone joins on their phone. Half of the room gets the engagement feed, the other half gets the feed with remedies, and nobody knows which. You reveal it at the end.</p>
       </div>
       <ol class="steps-list" style="margin: 0 0 28px">
-        <li><b>1. Join</b><span class="small muted">Participants scan the QR code. No account, no name.</span></li>
-        <li><b>2. Scroll</b><span class="small muted">About 5 minutes of 40 posts on their own phone.</span></li>
-        <li><b>3. Debrief</b><span class="small muted">The two halves of the room, compared, then 30 days of simulation.</span></li>
+        <li><b>1</b><strong>Join</strong><span class="small muted">Participants scan the QR code. No account, no name.</span></li>
+        <li><b>2</b><strong>Scroll</strong><span class="small muted">About 5 minutes of 40 posts on their own phone.</span></li>
+        <li><b>3</b><strong>Debrief</strong><span class="small muted">The two halves of the room, compared, then 30 days of simulation.</span></li>
       </ol>
       <div class="note" style="max-width: 640px; margin-bottom: 20px">
         <p style="margin: 0 0 8px">Participants will read: "Some posts deal with low mood and loneliness. You can skip any post. If you're going through a hard time, help is listed at the end."</p>
@@ -142,7 +142,7 @@ function toggle(): void {
           <button v-if="state.status === 'lobby'" class="btn primary big" data-testid="start" :disabled="state.participants < 1" @click="startSwipe">Start scrolling</button>
           <button v-else class="btn primary big" data-testid="reveal" :disabled="state.submitted < 1" @click="reveal">Show the results</button>
         </div>
-        <div v-if="qr && state.status === 'lobby'" class="qr"><img :src="qr" alt="QR code to join the room" /></div>
+        <div v-if="qr && state.status === 'lobby'" class="qr"><img :src="qr" alt="QR code to join the room" /><p>Scan to join</p></div>
         <div v-else-if="state.status === 'swiping'" class="card">
           <h3>What is happening</h3>
           <p class="small muted" style="margin: 8px 0 0">Each phone gets 40 posts, picked live by its feed from every reaction and from how long the person stays. When most phones are finished, show the results.</p>
@@ -187,7 +187,7 @@ function toggle(): void {
           <template v-else-if="step === 'city'">
             <div class="eyebrow">30 days later</div>
             <h2>Your room, inside a town of 700.</h2>
-            <p class="lede">The black dots are you, the participants. Left: the engagement half. Right: the remedies half.</p>
+            <p class="lede">The yellow dots are you, the participants. Left: the engagement half. Right: the remedies half.</p>
             <div class="controls">
               <button class="btn primary" @click="toggle">{{ playing ? 'Pause' : day >= 30 ? 'Replay' : 'Play 30 days' }}</button>
               <input type="range" min="0" max="30" step="0.05" v-model.number="day" aria-label="Day" />

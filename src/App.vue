@@ -29,9 +29,10 @@ const inRun = computed(() => /^#\/(swipe|join)/.test(route.value));
 </script>
 
 <template>
+  <div v-if="!inRun" class="marquee" aria-hidden="true"><span>40 posts · 30 days · 700 people · no account · nothing stored · every post is invented · 40 posts · 30 days · 700 people · no account · nothing stored · every post is invented</span></div>
   <div class="shell">
     <header class="topbar">
-      <a class="wordmark" href="#/">Feed Mirror</a>
+      <a class="wordmark" href="#/"><i>FM</i>Feed Mirror</a>
       <nav v-if="!inRun" class="nav">
         <a href="#/host">Group mode</a>
         <a href="#/catalog">Catalog</a>

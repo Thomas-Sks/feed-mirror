@@ -120,7 +120,7 @@ onBeforeUnmount(() => stopWatch?.());
             <b>{{ m.intensityEnd.toFixed(1) }}</b> ({{ levelName(m.intensityEnd) }}) on a 1-to-4 intensity scale.
           </p>
           <div class="visual">
-            <CurveChart :series="m.intensityCurve" :min="1" :max="4" color="#b3261e" :marker="m.lockInPost" :marker-label="m.lockInPost ? `post ${m.lockInPost}: no longer neutral` : ''"
+            <CurveChart :series="m.intensityCurve" :min="1" :max="4" color="#fb4903" :marker="m.lockInPost" :marker-label="m.lockInPost ? `post ${m.lockInPost}: no longer neutral` : ''"
               :y-ticks="[{ value: 1, label: '1 gentle' }, { value: 2, label: '2 warm' }, { value: 3, label: '3 heated' }, { value: 4, label: '4 intense' }]" />
           </div>
           <p class="how"><b>How to read it.</b> The line is the average intensity of the last 8 posts you were shown. The first 8 posts are deliberately gentle and varied; after that, the feed serves what holds you, one notch above what you tolerate.</p>
@@ -133,7 +133,7 @@ onBeforeUnmount(() => stopWatch?.());
           <h2 v-else>Your feed stayed varied.</h2>
           <p class="lede">The same few themes come back more often once the feed has a theory about you.</p>
           <div class="visual">
-            <CurveChart :series="m.diversityCurve.map((v) => v * 100)" :min="0" :max="100" color="#2c6e9b" :marker="m.lockInPost" :marker-label="m.lockInPost ? `post ${m.lockInPost}` : ''"
+            <CurveChart :series="m.diversityCurve.map((v) => v * 100)" :min="0" :max="100" color="#5c4ade" :marker="m.lockInPost" :marker-label="m.lockInPost ? `post ${m.lockInPost}` : ''"
               :y-ticks="[{ value: 0, label: 'one theme' }, { value: 50, label: '50%' }, { value: 100, label: 'all different' }]" />
           </div>
           <p class="how"><b>How to read it.</b> 100% means the last 8 posts all came from different themes. The lower the line, the more the same themes repeat.</p>
@@ -165,7 +165,7 @@ onBeforeUnmount(() => stopWatch?.());
               <div class="arrow">→</div>
               <div><div class="label">second half</div><div class="fig num" :class="{ bad: m.polarization.alignedEnd > m.polarization.alignedStart + 0.15 }">{{ pct(m.polarization.alignedEnd) }}</div></div>
             </div>
-            <div class="lean"><i :style="{ left: `calc(${leanPos}% - 1px)` }"></i></div>
+            <div class="lean-wrap"><div class="lean"><span></span><span></span><span></span></div><i :style="{ left: leanPos + '%' }"></i></div>
             <div class="row tiny muted" style="justify-content: space-between"><span>Camp B</span><span>your position</span><span>Camp A</span></div>
           </template>
           <template v-else>

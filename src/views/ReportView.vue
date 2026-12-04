@@ -13,7 +13,7 @@ if (!sessionRef.value || sessionRef.value.history.length === 0) window.location.
 onMounted(ensureSimulation);
 
 const ALGOS: FeedAlgo[] = ['infinite', 'remedies', 'chronological'];
-const COLOR: Record<FeedAlgo, string> = { infinite: 'var(--bad)', remedies: 'var(--ink)', chronological: 'var(--neutral)' };
+const COLOR: Record<FeedAlgo, string> = { infinite: 'var(--color-ember)', remedies: 'var(--color-voltage-violet)', chronological: 'var(--color-electric-blue)' };
 const MAIN_CARDS = ['escalation', 'bubble', 'addictive', 'profiling'];
 const cards = REAL_WORLD_CARDS.filter((c) => MAIN_CARDS.includes(c.id));
 const moreCards = REAL_WORLD_CARDS.filter((c) => !MAIN_CARDS.includes(c.id));
