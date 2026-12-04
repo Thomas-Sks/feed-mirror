@@ -99,17 +99,15 @@ Format per card: what can be said ("exposure", "association"), the caveat, the s
 - WSJ "under 2 hours" rests on secondary sources; National Academies verbatim sentence not verified: paraphrase only.
 - "The Algorithm" (Mozilla Creative Media Award, 2023, Lujain Ibrahim and Alia ElKattan) exists and is close: it is a feed-personalisation game. Our differences: 30-day society simulation, polarisation and idea-tunnel metrics, group mode, DSA-sourced cards.
 
-## J. Status (end of this session)
+## J. Status (updated 4 Dec 2026)
 Done:
-- Engine (hexagonal `src/core`), 3 algorithms calibrated, Web Worker simulation, 12-seed ranges.
-- Catalog: 298 live posts (63% levels 3-4) + 10 mood 3-4 posts pending human review.
-- Solo flow: home, swipe, mirror (tunnel and polarisation), 30-day cities, report, catalog review.
-- Group mode: Hono server, rooms, SSE, QR code, balanced hidden assignment, debrief comparing the two halves.
-- Optional screenshot check (off without a key), deploy files (Dockerfile, render.yaml), README.
-- Tests: 21 unit and server tests; Playwright solo (desktop, mobile) and group (1 host, 4 phones), also run on the production build.
-Waiting on the user:
-- Approve mood 3-4 posts one by one (Catalog, "Pending review").
-- Hosting account (Render or Railway) and, optionally, the API key as an environment variable.
-- Review of batch 3 before writing more (target about 1,500 posts).
-Not done: KuaiRand calibration (needs the dataset download), PixiJS (canvas 2D is fast enough), 3-minute pitch.
+- Engine in `src/core` (hexagonal: pure domain, adapters in `src/adapters` and `server`), 3 algorithms calibrated, Web Worker simulation, 12-seed ranges.
+- Catalog: 308 live posts (about 63% levels 3-4), including the 10 mood 3-4 posts approved by the user.
+- Solo flow: home, swipe, mirror (8 slides incl. tunnel and polarisation), 30-day towns with autoplay and an explanation of camps and feeds, results (6 slides, reasons per grade, plain-language numbers).
+- Group mode: Hono server, rooms, SSE, QR code, balanced hidden assignment, debrief comparing the two real halves.
+- Optional screenshot check (off without a key).
+- Deployed on AWS Lightsail (eu-north-1, small, one container): https://feed-mirror.46z6seq4w433a.eu-north-1.cs.amazonlightsail.com/
+- Tests: 24 unit and server tests; Playwright solo (3 screen sizes) and group (1 host, 4 phones), both checking that no screen scrolls, also run on production.
+Differences from sections B and C: one Vite app with `src/core` instead of a `packages/` monorepo; canvas 2D instead of PixiJS (fast enough); Lightsail instead of Render.
+Not done: more posts (target about 1,500), KuaiRand calibration (needs the dataset download), 3-minute pitch, load test of a 60-person room on real phones.
 Known model limits: friendship segregation differs little between feeds (0.3 to 0.4); chronological extremes 3% versus the 6% target.

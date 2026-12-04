@@ -7,8 +7,8 @@ A neuroscience model, two sociology models and a platform algorithm, stitched in
 ## What it does
 1. **Swipe** 40 invented posts. The feed picks each post live from your reactions and how long you stay.
 2. **Mirror**: what it learned, when it stopped being neutral, how it narrowed on one idea (tunnel) and how it tilted towards your side (polarisation).
-3. **30 days**: you become a white dot among 700 agents. Compare an infinite feed, a feed with remedies and a chronological feed.
-4. **Report**: grade A to F, key numbers with ranges over 12 seeds, sourced "In real life" cards.
+3. **30 days**: you become the yellow dot among 700 agents. Two towns play automatically side by side; pick any two of the infinite feed, the feed with remedies and the chronological feed.
+4. **Results** (6 slides): a grade A to F per feed with its reasons in plain words, then polarisation, escalation and screen time, the tunnel, your own dot, and sourced "In real life" cards with their caveats. Medians over 12 random seeds.
 5. **Group mode**: the host projects a QR code. Half of the room gets the engagement feed and half the remedies feed, without knowing it. The debrief compares the two real halves.
 
 ## The chimera
@@ -28,22 +28,44 @@ npm run dev            # http://localhost:5173 (app + room API)
 npm test               # engine and server tests
 npm run calibrate      # 3 algorithms x 10 seeds, prints ranges
 npx tsx scripts/build-catalog.ts && npx tsx scripts/validate-posts.ts
-npm run build && PORT=3000 npm start   # production server
-node tests/e2e/persona.mjs && node tests/e2e/group.mjs   # with a server running; screenshots in shots/
+npm run build && npm run build:server && PORT=3000 npm start   # production server (bundled, no TypeScript at runtime)
+node tests/e2e/persona.mjs   # solo flow on 3 screen sizes, fails if any screen scrolls; screenshots in shots/
+node tests/e2e/group.mjs     # 1 host + 4 phones, same fit check
+# BASE_URL=https://... node tests/e2e/persona.mjs  runs the same checks against a deployed site
 ```
 No API key is needed. `LLM_API_KEY` and `LLM_MODEL` (see `.env.example`) only enable the optional screenshot check.
 
 ## Architecture (hexagonal)
 - `src/core`: pure domain and engine, no I/O, seeded randomness. Tested without a browser.
+- `src/content`: hand-written post batches, themes, real-life cards, helplines, inner-voice templates.
 - `src/adapters`: room API client, screenshot downscaling and upload.
 - `src/views`, `src/render`, `src/workers`: Vue UI, canvas renderer, simulation in a Web Worker.
 - `server`: Hono. Rooms in memory (3 h expiry), SSE, host token, rate limits, input validation, optional vision call.
 
+## Design
+Cream paper canvas, white rounded cards, Inter only (self-hosted, no font CDN), no shadows or gradients. Clickable means pill: the main action is a green pill, secondary actions are white pills with a blue dot. Data colours: camp B blue, camp A coral, you yellow. Every app screen fits one viewport (no scrolling); results are a deck with Back / Next and arrow keys.
+
+## Deployment (AWS Lightsail)
+- Service `feed-mirror`, region `eu-north-1`, power `small` (0.5 vCPU, 1 GB), one container. HTTPS included.
+- Deploy: `./scripts/deploy.sh` (builds the Docker image, pushes it, creates a deployment from `deploy/lightsail.json`, waits until it runs).
+- A deploy restarts the container and **clears rooms in progress**: do not deploy during a session.
+- Stop billing: `aws lightsail delete-container-service --region eu-north-1 --service-name feed-mirror`.
+- No secret in the container. To enable the screenshot check, add `LLM_API_KEY` and `LLM_MODEL` to the deployment environment.
+
+## Capacity
+- Solo: the 30-day simulation runs in each visitor's browser (Web Worker), so concurrent solo users only cost static file serving.
+- Group: many rooms can run at once, up to 60 participants each, one SSE connection per participant. Rooms live in memory, so the service must stay at one container.
+- Rate limits per IP: 10 rooms created and 120 joins per minute (a classroom usually shares one public IP), 4 screenshot checks per 10 minutes.
+- Not load-tested beyond a 4-phone room and a 60-join test.
+
 ## Content rules
-All posts are original, written by hand, about invented people and places. No real person, brand, party, medium or religion. No self-harm, suicide, diet methods or weight figures, no sexual content. Mood posts of levels 3-4 stay out of the swipe until a human approves each one (`src/content/moodPending.ts`).
+All posts are original, written by hand, about invented people and places. No real person, brand, party, medium or religion. No self-harm, suicide, diet methods or weight figures, no sexual content. Mood posts of levels 3-4 stay out of the swipe until a human approves each one (`src/content/moodPending.ts`); the current 10 were approved on 4 Dec 2026. The mirror only says "the algorithm noticed you lingered on sad posts" when the user engaged with at least 2 of them, the feed served more in the second half, and mood is among the learned top 3 themes. `scripts/validate-posts.ts` enforces the safety rules on every build.
 
 ## Weights rationale
 Reaction weights (share +3, like +1, skip -0.5, not for me -5, dwell bonus) are argued choices, not real platform weights. Public anchors: X's open-sourced ranker (April 2023: like 0.5, reply 13.5, negative feedback -74, report -369); Instagram calls sends per reach "one of the most important signals" (2024); the WSJ (2021) found dwell time was the main signal on bot accounts.
+
+## Catalog
+308 live posts (17 themes, about 63% at levels 3-4), written by hand in batches and reviewed in the Catalog view (`#/catalog`: filter, star, thumbs down, copy feedback). Target: about 1,500.
 
 ## Limits
 Results compare mechanisms under the model's assumptions. They are not predictions, not a copy of any real algorithm and not a diagnosis. Real studies of a chronological feed (Meta, 2023) found no measurable change in attitudes after 3 months. Friendship segregation differs little between feeds in this model.
