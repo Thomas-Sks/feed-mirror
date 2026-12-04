@@ -455,3 +455,11 @@ a.choice { border-bottom: 0; }
 .slide:has(.slide-center) .how { margin-top: 24px; border-top: 0; max-width: 680px; }
 .slide:has(.slide-center) .note { text-align: left; max-width: 560px; }
 .slide:has(.slide-center) .note { margin: 8px auto 0; }
+/* touch screens keep :hover after a tap: only tint on devices that really hover */
+@media (hover: none) {
+  .segments button:hover { background: var(--color-sandstone); }
+  .segments button.on:hover { background: var(--color-fresh-grass); }
+  .btn:hover { background: var(--color-pure-white); }
+  .btn.primary:hover { background: var(--color-fresh-grass); }
+  .reactions .btn:hover { background: var(--color-pure-white); }
+}

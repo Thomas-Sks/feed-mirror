@@ -35,6 +35,12 @@ node tests/e2e/group.mjs     # 1 host + 4 phones, same fit check
 ```
 No API key is needed. `LLM_API_KEY` and `LLM_MODEL` (see `.env.example`) only enable the optional screenshot check.
 
+## Repository layout
+- `src/`, `server/`, `scripts/`, `tests/`: the app (below).
+- `deploy/`, `scripts/deploy.sh`, `Dockerfile`: production on AWS Lightsail.
+- `video/`: the submission video (Remotion), with its plan in `video/plan/`. Captured `.mp4` files are not versioned.
+- `BRIEF-v2-changes.md`: decisions, sources checked, and the current status.
+
 ## Architecture (hexagonal)
 - `src/core`: pure domain and engine, no I/O, seeded randomness. Tested without a browser.
 - `src/content`: hand-written post batches, themes, real-life cards, helplines, inner-voice templates.

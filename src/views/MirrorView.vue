@@ -137,8 +137,9 @@ onBeforeUnmount(() => stopWatch?.());
         <!-- 4 -->
         <template v-else-if="step === 'tunnel'">
           <div class="eyebrow">The tunnel</div>
-          <h2 v-if="m.tunnel.entryPost">From post {{ m.tunnel.entryPost }}, half of what you saw was {{ THEME_LABEL[m.tunnel.topTheme] }}.</h2>
-          <h2 v-else-if="m.tunnel.narrowing > 0.05">{{ THEME_LABEL[m.tunnel.topTheme] }} took more and more room.</h2>
+          <!-- The headline uses the same numbers as the figures below: first 10 vs last 10 posts. -->
+          <h2 v-if="m.tunnel.shareLast10 >= 0.5">By the end, {{ Math.round(m.tunnel.shareLast10 * 10) }} of your last 10 posts were about {{ THEME_LABEL[m.tunnel.topTheme] }}.</h2>
+          <h2 v-else-if="m.tunnel.narrowing > 0.05">{{ THEME_LABEL[m.tunnel.topTheme] }} took more and more room in your feed.</h2>
           <h2 v-else>No single idea took over your feed.</h2>
           <p class="lede">Share of your feed taken by your top theme, {{ THEME_LABEL[m.tunnel.topTheme] }}.</p>
           <div class="visual bigpair">

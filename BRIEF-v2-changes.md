@@ -109,5 +109,10 @@ Done:
 - Deployed on AWS Lightsail (eu-north-1, small, one container): https://feed-mirror.46z6seq4w433a.eu-north-1.cs.amazonlightsail.com/
 - Tests: 24 unit and server tests; Playwright solo (3 screen sizes) and group (1 host, 4 phones), both checking that no screen scrolls, also run on production.
 Differences from sections B and C: one Vite app with `src/core` instead of a `packages/` monorepo; canvas 2D instead of PixiJS (fast enough); Lightsail instead of Render.
-Not done: more posts (target about 1,500), KuaiRand calibration (needs the dataset download), 3-minute pitch, load test of a 60-person room on real phones.
+Not done from this brief:
+- D2 / H: live "attention / surprise" gauge during the swipe (the reward-prediction-error graft is explained in the results, not shown live).
+- D5: in solo mode, the results do not yet say when the mood theme was turned off.
+- H: mirror replay slider over the 40 posts, shareable local image. (The 2-minute debrief exists as the group debrief deck.)
+- More posts (target about 1,500), KuaiRand calibration (needs the dataset download), 3-minute pitch, load test of a 60-person room on real phones.
+Other folder: `video/` holds the submission video project (Remotion), with its own plan in `video/plan/`. Its capture predates the 6-slide results and the tunnel headline fix.
 Known model limits: friendship segregation differs little between feeds (0.3 to 0.4); chronological extremes 3% versus the 6% target.
