@@ -51,7 +51,7 @@ p { line-height: 1.55; }
 
 .hero { padding: 40px 0 10px; }
 .hero p.lead { font-size: 19px; max-width: 640px; color: #c9cde0; }
-.chip { display: inline-block; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip { display: inline-block; letter-spacing: normal; vertical-align: middle; font-weight: 500; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .chip.warn { color: #ffd166; border-color: rgba(255, 209, 102, 0.4); }
 
 /* swipe */

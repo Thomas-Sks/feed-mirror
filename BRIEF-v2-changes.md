@@ -99,7 +99,17 @@ Format per card: what can be said ("exposure", "association"), the caveat, the s
 - WSJ "under 2 hours" rests on secondary sources; National Academies verbatim sentence not verified: paraphrase only.
 - "The Algorithm" (Mozilla Creative Media Award, 2023, Lujain Ibrahim and Alia ElKattan) exists and is close: it is a feed-personalisation game. Our differences: 30-day society simulation, polarisation and idea-tunnel metrics, group mode, DSA-sourced cards.
 
-## J. Status
-Done: core engine (hexagonal `src/core`), 3 algorithms calibrated, 17 unit tests, 100-post batch, solo flow (home, swipe, mirror, simulation, report, catalog), Playwright persona test with screenshots.
-Not done: group mode and Hono server, screenshot vision check, PixiJS (canvas 2D is used and holds 60 fps), KuaiRand calibration, mood levels 3-4, the remaining 1,400 posts.
-Known model limits: segregation barely differs between feeds (0.3 to 0.4); chronological extremes 3% versus the 6% target.
+## J. Status (end of this session)
+Done:
+- Engine (hexagonal `src/core`), 3 algorithms calibrated, Web Worker simulation, 12-seed ranges.
+- Catalog: 298 live posts (63% levels 3-4) + 10 mood 3-4 posts pending human review.
+- Solo flow: home, swipe, mirror (tunnel and polarisation), 30-day cities, report, catalog review.
+- Group mode: Hono server, rooms, SSE, QR code, balanced hidden assignment, debrief comparing the two halves.
+- Optional screenshot check (off without a key), deploy files (Dockerfile, render.yaml), README.
+- Tests: 21 unit and server tests; Playwright solo (desktop, mobile) and group (1 host, 4 phones), also run on the production build.
+Waiting on the user:
+- Approve mood 3-4 posts one by one (Catalog, "Pending review").
+- Hosting account (Render or Railway) and, optionally, the API key as an environment variable.
+- Review of batch 3 before writing more (target about 1,500 posts).
+Not done: KuaiRand calibration (needs the dataset download), PixiJS (canvas 2D is fast enough), 3-minute pitch.
+Known model limits: friendship segregation differs little between feeds (0.3 to 0.4); chronological extremes 3% versus the 6% target.

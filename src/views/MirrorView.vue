@@ -5,6 +5,8 @@ import HelpBlock from '../components/HelpBlock.vue';
 import { onBeforeUnmount, onMounted } from 'vue';
 import { sessionRef, store } from '../store/session';
 import { roomApi, watchRoom, type RoomState } from '../adapters/roomApi';
+import { checkFeed, feedCheckAvailable, toSmallDataUrl } from '../adapters/screenshots';
+import type { ThemeKey } from '../core/domain/types';
 import { buildMirror } from '../core/engine/mirror';
 import { THEME_LABEL } from '../content/themes';
 
@@ -35,6 +37,37 @@ onMounted(() => {
 onBeforeUnmount(() => stopWatch?.());
 
 const checked = ref<string[]>([]);
+
+// Strong version: screenshots of the real feed, analysed by a vision model if the server has a key.
+const visionOn = ref(false);
+const visionBusy = ref(false);
+const visionError = ref('');
+const visionThemes = ref<Record<string, number> | null>(null);
+onMounted(async () => { visionOn.value = await feedCheckAvailable(); });
+async function onFiles(e: Event): Promise<void> {
+  const input = e.target as HTMLInputElement;
+  const files = [...(input.files ?? [])].slice(0, 5);
+  input.value = '';
+  if (files.length < 1) return;
+  visionBusy.value = true; visionError.value = ''; visionThemes.value = null;
+  try {
+    let images: string[] = await Promise.all(files.map((f) => toSmallDataUrl(f)));
+    visionThemes.value = await checkFeed(images);
+    images = []; // drop the only copies
+  } catch {
+    visionError.value = 'The analysis did not work this time. Use the checkboxes above instead.';
+  } finally {
+    visionBusy.value = false;
+  }
+}
+const visionMatch = computed(() => {
+  if (!visionThemes.value) return null;
+  const real = Object.entries(visionThemes.value).sort((a, b) => b[1] - a[1]).map(([k]) => k as ThemeKey);
+  const predicted = top.value.map((t) => t.theme);
+  const realTop = real.slice(0, 6);
+  const hits = predicted.filter((k) => realTop.includes(k));
+  return { real: realTop, hits, share: predicted.length ? hits.length / predicted.length : 0 };
+});
 const similarity = computed(() => (top.value.length ? checked.value.length / top.value.length : 0));
 const sideName = computed(() => (m.value && m.value.polarization.leanEnd > 0.05 ? 'Camp A' : m.value && m.value.polarization.leanEnd < -0.05 ? 'Camp B' : null));
 </script>
@@ -122,6 +155,17 @@ const sideName = computed(() => (m.value && m.value.polarization.leanEnd > 0.05 
         </label>
       </div>
       <p class="small">Resemblance: <b>{{ pct(similarity) }}</b> of the predicted themes <span class="muted">(only a rough check)</span></p>
+      <div v-if="visionOn" style="border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px" data-testid="vision">
+        <h3>Or compare with screenshots</h3>
+        <p class="small muted">Add 3 to 5 screenshots of your real feed. An AI reads only the topics, then the images are discarded: nothing is stored.</p>
+        <input type="file" accept="image/*" multiple :disabled="visionBusy" @change="onFiles" />
+        <p v-if="visionBusy" class="small muted">Reading the topics...</p>
+        <p v-if="visionError" class="small" style="color: #ffd166">{{ visionError }}</p>
+        <div v-if="visionMatch" class="small">
+          <p>Topics in your real feed: <b>{{ visionMatch.real.map((k) => THEME_LABEL[k]).join(', ') || 'none recognised' }}</b></p>
+          <p>The mirror predicted <b>{{ visionMatch.hits.length }}</b> of them ({{ pct(visionMatch.share) }} of its top themes).</p>
+        </div>
+      </div>
     </div>
 
     <div v-if="store.room" class="card" style="margin-top: 22px" data-testid="room-wait">

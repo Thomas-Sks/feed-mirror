@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { networkInterfaces } from 'node:os';
 import { RoomStore, type AgentSeedDto, type SummaryDto } from './rooms';
+import { feedCheck, feedCheckStatus } from './feedCheck';
 
 export const store = new RoomStore();
 export const app = new Hono();
@@ -127,4 +128,17 @@ app.get('/api/rooms/:code/events', (c) => {
     const ping = setInterval(() => { void stream.writeSSE({ event: 'ping', data: '' }); }, 15000);
     await new Promise<void>((resolve) => stream.onAbort(() => { off(); clearInterval(ping); resolve(); }));
   });
+});
+
+// Optional screenshot check. Spends the key owner's credits, so it is rate limited per IP.
+app.get('/api/feed-check', (c) => c.json(feedCheckStatus()));
+app.post('/api/feed-check', async (c) => {
+  if (!feedCheckStatus().available) return c.json({ error: 'unavailable' }, 503);
+  if (limited('vision:' + ipOf(c), 4, 10 * 60_000)) return c.json({ error: 'rate_limited' }, 429);
+  try {
+    return c.json(await feedCheck(await c.req.json().catch(() => null)));
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'error';
+    return c.json({ error: msg === 'bad_request' ? 'bad_request' : 'failed' }, msg === 'bad_request' ? 400 : 502);
+  }
 });

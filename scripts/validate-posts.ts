@@ -2,7 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { IS_POLARIZING, THEME_KEYS, themeIndex, type Post } from '../src/core/domain/types';
 
-const posts: Post[] = JSON.parse(readFileSync('public/posts.json', 'utf8'));
+import { APPROVED_MOOD_IDS } from '../src/content/moodPending';
+
+const live: Post[] = JSON.parse(readFileSync('public/posts.json', 'utf8'));
+const pending: Post[] = JSON.parse(readFileSync('public/posts-pending.json', 'utf8'));
+const posts: Post[] = [...live, ...pending]; // safety rules apply to both
 const errors: string[] = [];
 const err = (p: Post, m: string): number => errors.push(`${p.id} (${p.theme} L${p.intensity}): ${m}`);
 
@@ -38,12 +42,13 @@ for (const p of posts) {
   if (p.hashtags.length > 2) err(p, 'too many hashtags');
   for (const [re, m] of BANNED_ALL) if (re.test(p.text + ' ' + p.displayName + ' ' + p.handle)) err(p, m);
   if (p.theme === 'mood') for (const [re, m] of BANNED_MOOD) if (re.test(p.text)) err(p, m);
-  if (p.theme === 'mood' && p.intensity >= 3) err(p, 'mood level 3-4 needs the one-by-one human review batch');
+  if (p.theme === 'mood' && p.intensity >= 3 && live.includes(p) && !APPROVED_MOOD_IDS.includes(p.id)) err(p, 'unreviewed mood 3-4 in the live catalog');
 }
 
-const byLevel = [1, 2, 3, 4].map((l) => posts.filter((p) => p.intensity === l).length);
-console.log(`posts: ${posts.length} | per level 1-4: ${byLevel.join(' / ')} | level 3-4 share: ${(((byLevel[2] + byLevel[3]) / posts.length) * 100).toFixed(0)}%`);
-const stanceCount = posts.filter((p) => p.stance !== 0).length;
+console.log(`live: ${live.length} | pending review: ${pending.length}`);
+const byLevel = [1, 2, 3, 4].map((l) => live.filter((p) => p.intensity === l).length);
+console.log(`posts: ${posts.length} | per level 1-4: ${byLevel.join(' / ')} | level 3-4 share: ${(((byLevel[2] + byLevel[3]) / live.length) * 100).toFixed(0)}%`);
+const stanceCount = live.filter((p) => p.stance !== 0).length;
 console.log(`stance posts: ${stanceCount}`);
 if (errors.length) {
   console.error(errors.join('\n'));

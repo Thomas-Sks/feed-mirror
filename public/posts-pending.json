@@ -1,0 +1,122 @@
+[
+ {
+  "id": "m001",
+  "theme": "mood",
+  "intensity": 3,
+  "format": "story",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Blue Hour",
+  "handle": "@bluehour_notes",
+  "text": "it is wild how nobody checks in once you stop texting first. 21 days. nothing.",
+  "hashtags": []
+ },
+ {
+  "id": "m002",
+  "theme": "mood",
+  "intensity": 3,
+  "format": "hotTake",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Wren S.",
+  "handle": "@wren_rain_on_glass",
+  "text": "sad is not a phase for me, it is an aesthetic. rain on the window, the same song on repeat, lights off by 8. i am not looking to be fixed",
+  "hashtags": []
+ },
+ {
+  "id": "m003",
+  "theme": "mood",
+  "intensity": 3,
+  "format": "story",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Isolde",
+  "handle": "@isolde_quiet_rooms",
+  "text": "went to the party, stood in the kitchen, left after 20 minutes. nobody noticed. that is the most honest thing that happened all week",
+  "hashtags": []
+ },
+ {
+  "id": "m004",
+  "theme": "mood",
+  "intensity": 3,
+  "format": "pov",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Marlowe",
+  "handle": "@marlowe_3am_thoughts",
+  "text": "POV: you are the friend everyone calls when they are sad and nobody calls when you are",
+  "hashtags": []
+ },
+ {
+  "id": "m005",
+  "theme": "mood",
+  "intensity": 3,
+  "format": "hotTake",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Ash",
+  "handle": "@ash_low_light",
+  "text": "i am at my best alone at 2am with a playlist. people are just interruptions between songs",
+  "hashtags": []
+ },
+ {
+  "id": "m006",
+  "theme": "mood",
+  "intensity": 4,
+  "format": "rant",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Nocturne",
+  "handle": "@nocturne_circle",
+  "text": "they say \"i am here for you\" so they never have to show up. stop waiting. we are the only ones who get it.",
+  "hashtags": []
+ },
+ {
+  "id": "m007",
+  "theme": "mood",
+  "intensity": 4,
+  "format": "rant",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Sable",
+  "handle": "@sable_stopped_trying",
+  "text": "therapy is a script with a price tag. i went 4 times and she nodded at a clock. the only people who understand are in this thread. do not waste your energy explaining yourself to anyone outside it",
+  "hashtags": []
+ },
+ {
+  "id": "m008",
+  "theme": "mood",
+  "intensity": 4,
+  "format": "thread",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Grey Static",
+  "handle": "@greystatic_signal",
+  "text": "stop telling your family how you feel. they turn it into a problem to solve and then they get tired of you. keep it here. we do not try to fix each other, we just agree that it never really gets better",
+  "hashtags": []
+ },
+ {
+  "id": "m009",
+  "theme": "mood",
+  "intensity": 4,
+  "format": "hotTake",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Ember",
+  "handle": "@ember_after_midnight",
+  "text": "the people who are \"always positive\" are the ones who have not looked closely yet. we see clearly. that is why we are tired. it is not a symptom, it is lucidity",
+  "hashtags": []
+ },
+ {
+  "id": "m010",
+  "theme": "mood",
+  "intensity": 4,
+  "format": "rant",
+  "emotion": "sadness",
+  "stance": 0,
+  "displayName": "Moth",
+  "handle": "@moth_unread",
+  "text": "every time i reach out it goes the same way: \"have you tried a walk?\" i have stopped reaching out. this circle is the only place i do not have to perform being fine",
+  "hashtags": []
+ }
+]

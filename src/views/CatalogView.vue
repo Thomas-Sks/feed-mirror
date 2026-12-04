@@ -4,7 +4,11 @@ import { loadCatalog, store } from '../store/session';
 import { THEMES, THEME_LABEL } from '../content/themes';
 import type { Post } from '../core/domain/types';
 
-onMounted(loadCatalog);
+const pending = ref<Post[]>([]);
+onMounted(async () => {
+  await loadCatalog();
+  pending.value = await fetch(`${import.meta.env.BASE_URL}posts-pending.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+});
 const theme = ref('all');
 const level = ref('all');
 type Mark = 'star' | 'down';
@@ -15,13 +19,14 @@ watch([marks, comments], () => {
   localStorage.setItem('fm-comments', JSON.stringify(comments.value));
 }, { deep: true });
 
-const rows = computed(() => store.catalog.filter((p) => (theme.value === 'all' || p.theme === theme.value) && (level.value === 'all' || p.intensity === Number(level.value))));
+const source = computed(() => (theme.value === 'pending' ? pending.value : store.catalog));
+const rows = computed(() => source.value.filter((p) => (theme.value === 'all' || theme.value === 'pending' || p.theme === theme.value) && (level.value === 'all' || p.intensity === Number(level.value))));
 function toggle(p: Post, m: Mark): void { marks.value[p.id] === m ? delete marks.value[p.id] : (marks.value[p.id] = m); }
 const copied = ref(false);
 async function copyFeedback(): Promise<void> {
-  const lines = store.catalog
+  const lines = [...store.catalog, ...pending.value]
     .filter((p) => marks.value[p.id] || comments.value[p.id])
-    .map((p) => `${p.id} [${p.theme} L${p.intensity}] ${marks.value[p.id] === 'star' ? 'KEEP' : marks.value[p.id] === 'down' ? 'REWRITE' : ''} ${comments.value[p.id] ?? ''}\n   "${p.text}"`);
+    .map((p) => `${p.id} [${p.theme} L${p.intensity}] ${marks.value[p.id] === 'star' ? (p.id.startsWith('m') ? 'APPROVE' : 'KEEP') : marks.value[p.id] === 'down' ? 'REWRITE' : ''} ${comments.value[p.id] ?? ''}\n   "${p.text}"`);
   await navigator.clipboard.writeText(lines.join('\n') || 'No feedback yet.');
   copied.value = true; setTimeout(() => (copied.value = false), 1500);
 }
@@ -32,10 +37,14 @@ async function copyFeedback(): Promise<void> {
     <h1>Catalog <span class="chip">internal review</span></h1>
     <p class="muted small">{{ store.catalog.length }} posts. Mark ⭐ to keep, 👎 to rewrite, add a note, then copy your feedback and paste it to me.</p>
     <div class="row" style="margin: 12px 0">
-      <select v-model="theme"><option value="all">All themes</option><option v-for="t in THEMES" :key="t.key" :value="t.key">{{ t.label }}</option></select>
+      <select v-model="theme"><option value="all">All themes</option><option value="pending">⚠ Pending review: mood 3-4 ({{ pending.length }})</option><option v-for="t in THEMES" :key="t.key" :value="t.key">{{ t.label }}</option></select>
       <select v-model="level"><option value="all">All levels</option><option v-for="l in 4" :key="l" :value="l">Level {{ l }}</option></select>
       <button class="btn" @click="copyFeedback">{{ copied ? 'Copied' : 'Copy feedback' }}</button>
       <span class="muted small">{{ rows.length }} shown</span>
+    </div>
+    <div v-if="theme === 'pending'" class="card help" style="margin-bottom: 12px">
+      <p class="small" style="margin: 0">These posts are <b>not in the swipe</b>. Read each one. ⭐ means approve, 👎 means rewrite or drop. Only approved ids go live.
+      Check: no mention of suicide, self-harm, death or "disappearing", no method, no "nobody would miss me". The post shows despair and rejecting help, never the danger itself.</p>
     </div>
     <div class="card">
       <div v-for="p in rows" :key="p.id" class="cat-row">

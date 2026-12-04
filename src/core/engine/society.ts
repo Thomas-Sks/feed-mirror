@@ -82,7 +82,7 @@ export interface FinalMetrics {
     campAShare: number; // opinion > 0.6
     campBShare: number; // opinion < -0.6
     moderateShare: number; // |opinion| < 0.2
-    campGap: number; // distance between the two camp means
+    campGap: number; // mean opinion of the positive side minus mean of the negative side (0..2)
   };
   tunnel: {
     topThemeShareDay1: number;
@@ -341,12 +341,12 @@ export function runSimulation(config: SimConfig): SimResult {
 
   // Final metrics
   const last = dayStats[dayStats.length - 1];
-  let sumAbs = 0, aN = 0, bN = 0, mod = 0, aSum = 0, bSum = 0;
+  let sumAbs = 0, aN = 0, bN = 0, mod = 0;
   for (let a = 0; a < N; a++) {
     const o = opinion[a];
     sumAbs += Math.abs(o);
-    if (o > 0.6) { aN++; aSum += o; }
-    if (o < -0.6) { bN++; bSum += o; }
+    if (o > 0.6) aN++;
+    if (o < -0.6) bN++;
     if (Math.abs(o) < 0.2) mod++;
   }
   const posAll: number[] = [];
@@ -399,7 +399,7 @@ export function runSimulation(config: SimConfig): SimResult {
       campAShare: aN / N,
       campBShare: bN / N,
       moderateShare: mod / N,
-      campGap: aN > 0 && bN > 0 ? aSum / aN - bSum / bN : mean(posAll) - mean(negAll),
+      campGap: mean(posAll) - mean(negAll), // whole population, not only the extremes
     },
     tunnel: {
       topThemeShareDay1: t1 / N,

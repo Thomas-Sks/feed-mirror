@@ -46,7 +46,7 @@ const rng = (r: { min: number; max: number }, f: (v: number) => string): string 
           <div class="kpi"><span>Posts per day</span><div style="text-align: right"><b>{{ Math.round(cities[a].ensemble.postsPerDay.median) }}</b><small>{{ rng(cities[a].ensemble.postsPerDay, (v) => Math.round(v).toString()) }}</small></div></div>
           <div class="kpi"><span>Stuck on one idea<br /><span class="muted small">people with one theme over 40%</span></span><div style="text-align: right"><b>{{ pct(cities[a].ensemble.deepTunnelShare.median) }}</b><small>{{ rng(cities[a].ensemble.deepTunnelShare, pct) }}</small></div></div>
           <div class="kpi"><span>Echo<br /><span class="muted small">side-taking posts from own camp</span></span><div style="text-align: right"><b>{{ pct(cities[a].ensemble.echoShareLastWeek.median) }}</b><small>{{ rng(cities[a].ensemble.echoShareLastWeek, pct) }}</small></div></div>
-          <div class="kpi"><span>Camp gap<br /><span class="muted small">distance between camp averages</span></span><div style="text-align: right"><b>{{ cities[a].ensemble.campGap.median.toFixed(2) }}</b><small>{{ rng(cities[a].ensemble.campGap, (v) => v.toFixed(2)) }}</small></div></div>
+          <div class="kpi"><span>Camp gap<br /><span class="muted small">distance between the two sides, 0 to 2</span></span><div style="text-align: right"><b>{{ cities[a].ensemble.campGap.median.toFixed(2) }}</b><small>{{ rng(cities[a].ensemble.campGap, (v) => v.toFixed(2)) }}</small></div></div>
         </div>
       </div>
 

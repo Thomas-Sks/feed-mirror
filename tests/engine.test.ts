@@ -99,6 +99,10 @@ describe('society: 3 algorithms x 30 days stay in the expected ranges', () => {
     expect(inf.deepTunnelShare.median).toBeGreaterThan(rem.deepTunnelShare.median + 0.1);
     expect(inf.echoShareLastWeek.median).toBeGreaterThan(rem.echoShareLastWeek.median);
   });
+  it('infinite feed pulls the two sides further apart', () => {
+    expect(inf.campGap.median).toBeGreaterThan(rem.campGap.median * 1.5);
+    expect(inf.campGap.median).toBeGreaterThan(chr.campGap.median * 1.5);
+  });
   it('grades order: infinite is worse than the other two', () => {
     expect(inf.score.median).toBeLessThan(rem.score.median);
     expect(inf.score.median).toBeLessThan(chr.score.median);
