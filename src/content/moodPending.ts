@@ -19,4 +19,4 @@ export const MOOD_PENDING: PostRow[] = [
 ];
 
 /** Ids (from the Catalog view, e.g. "m003") approved one by one by a human reviewer. Empty by default. */
-export const APPROVED_MOOD_IDS: string[] = [];
+export const APPROVED_MOOD_IDS: string[] = ['m001', 'm002', 'm003', 'm004', 'm005', 'm006', 'm007', 'm008', 'm009', 'm010']; // approved by the user on 4 Dec 2026
